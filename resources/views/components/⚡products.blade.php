@@ -1,8 +1,20 @@
 <?php
 
+use App\Models\Product;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
-new class extends Component {};
+new class extends Component {
+    /**
+     * @return Collection<int, Product>
+     */
+    #[Computed]
+    public function products(): Collection
+    {
+        return Product::query()->active()->get();
+    }
+};
 
 ?>
 
@@ -36,8 +48,7 @@ new class extends Component {};
         </div>
 
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            @foreach (\App\Models\Product::where('active', 1)->get() as $index => $product)
-                @php $features = explode('|', $product->features); @endphp
+            @foreach ($this->products as $index => $product)
 
                 <div
                     class="glass-card group flex flex-col overflow-hidden"
@@ -109,11 +120,11 @@ new class extends Component {};
                         </div>
 
                         {{-- Features --}}
-                        @if (count($features) > 0 && $features[0] !== '')
+                        @if ($product->features !== [])
                             <div class="mb-6">
                                 <h4 class="text-xs font-semibold text-glacier-500 mb-3 uppercase tracking-widest font-sans">Features</h4>
                                 <ul class="space-y-2">
-                                    @foreach ($features as $feature)
+                                    @foreach ($product->features as $feature)
                                         <li class="flex items-center text-sm text-glacier-400">
                                             <i class="fa-solid fa-check text-primary-400 mr-2.5 text-xs" aria-hidden="true"></i>
                                             {{ $feature }}

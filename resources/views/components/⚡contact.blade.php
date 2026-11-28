@@ -2,15 +2,13 @@
 
 use App\Models\ContactMessage;
 use App\Services\TurnstileVerifier;
-use Illuminate\Support\Str;
+use App\Support\ContactInputSanitizer;
 use Livewire\Component;
 use Spatie\Honeypot\Exceptions\SpamException;
 use Spatie\Honeypot\Http\Livewire\Concerns\HoneypotData;
 use Spatie\Honeypot\SpamProtection;
 
 new class extends Component {
-    private const MAX_MESSAGE_LENGTH = 5000;
-
     public string $name = '';
 
     public string $email = '';
@@ -60,9 +58,11 @@ new class extends Component {
             return;
         }
 
-        $this->name = Str::squish($this->sanitizeInput($this->name));
-        $this->email = Str::lower($this->sanitizeInput($this->email));
-        $this->message = $this->sanitizeInput($this->message);
+        [
+            'name' => $this->name,
+            'email' => $this->email,
+            'message' => $this->message,
+        ] = app(ContactInputSanitizer::class)->sanitize($this->name, $this->email, $this->message);
 
         $validated = $this->validate();
 
@@ -78,29 +78,12 @@ new class extends Component {
         $this->dispatch('turnstile-reset');
     }
 
+    /**
+     * @return array{name: list<string>, email: list<string>, message: list<string>}
+     */
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'message' => ['required', 'string', 'max:'.self::MAX_MESSAGE_LENGTH],
-        ];
-    }
-
-    private function sanitizeInput(mixed $value): string
-    {
-        if (! is_string($value)) {
-            return '';
-        }
-
-        $withoutEmbeddedScripts = $value;
-
-        do {
-            $currentValue = $withoutEmbeddedScripts;
-            $withoutEmbeddedScripts = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1>/is', '', $currentValue) ?? $currentValue;
-        } while ($withoutEmbeddedScripts !== $currentValue);
-
-        return trim(strip_tags($withoutEmbeddedScripts));
+        return ContactInputSanitizer::rules();
     }
 };
 

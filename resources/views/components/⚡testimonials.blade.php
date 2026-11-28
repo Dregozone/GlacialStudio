@@ -1,8 +1,20 @@
 <?php
 
+use App\Models\PastWork;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
-new class extends Component {};
+new class extends Component {
+    /**
+     * @return Collection<int, PastWork>
+     */
+    #[Computed]
+    public function pastWorks(): Collection
+    {
+        return PastWork::query()->active()->ordered()->get();
+    }
+};
 
 ?>
 
@@ -39,7 +51,7 @@ new class extends Component {};
         </div>
 
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            @foreach (\App\Models\PastWork::where('active', 1)->orderBy('order', 'ASC')->get() as $index => $pastWork)
+            @foreach ($this->pastWorks as $index => $pastWork)
                 <div
                     class="glass-card group overflow-hidden"
                     :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'"

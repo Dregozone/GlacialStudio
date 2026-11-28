@@ -1,8 +1,20 @@
 <?php
 
+use App\Models\Service;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
-new class extends Component {};
+new class extends Component {
+    /**
+     * @return Collection<int, Service>
+     */
+    #[Computed]
+    public function services(): Collection
+    {
+        return Service::query()->active()->get();
+    }
+};
 
 ?>
 
@@ -40,7 +52,7 @@ new class extends Component {};
         </div>
 
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            @foreach (\App\Models\Service::where('active', 1)->get() as $index => $service)
+            @foreach ($this->services as $index => $service)
                 <div
                     class="glass-card group flex flex-col overflow-hidden"
                     :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'"

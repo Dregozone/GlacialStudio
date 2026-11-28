@@ -13,7 +13,9 @@ Route::livewire('/privacy-policy', 'pages::privacy-policy')->name('privacy-polic
 Route::livewire('/terms-of-service', 'pages::terms-of-service')->name('terms-of-service');
 
 Route::get('/my-ip', function () {
-    return view('pages.my-ip', ['ip' => request()->ip()]);
+    return response()
+        ->view('pages.my-ip', ['ip' => request()->ip()])
+        ->header('X-Robots-Tag', 'noindex, nofollow');
 })->name('my-ip');
 
 Route::post('/v', [VisitBeaconController::class, 'store'])->name('visits.beacon')->withoutMiddleware(ValidateCsrfToken::class);

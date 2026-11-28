@@ -1,66 +1,56 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Glacial Studio
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+The website for Glacial Studio, a small web development studio: a single landing page (hero, about, services, products, past work and a contact form), a "Meet the Owner" page, and the privacy and terms pages.
 
-## About Laravel
+Built with Laravel 13, Livewire 4 (single-file components in `resources/views/components` and `resources/views/pages`), Tailwind CSS 4 and Pest.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Local setup
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Requires PHP 8.4+, Composer and Node.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+composer run dev
+```
 
-## Learning Laravel
+`composer run dev` starts the web server, queue worker, log tail (Pail) and Vite together. The services, products and past work shown on the site are seeded by migrations.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tests
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+php artisan test --compact
+vendor/bin/pint --format agent   # code style
+npm run build                    # front-end build
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Tests run on SQLite.
 
-## Laravel Sponsors
+## Environment variables
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Beyond the standard Laravel ones (`APP_*`, `DB_*`, `MAIL_*`):
 
-### Premium Partners
+| Variable | Purpose |
+| --- | --- |
+| `TURNSTYLE_SITE_KEY`, `TURNSTYLE_SECRET_KEY` | Cloudflare Turnstile keys for the contact form's security check. |
+| `ADMIN_NOTIFY_EMAIL` | Where new contact messages are emailed. |
+| `STATS_TOKEN` | Bearer token for the daily visit stats API (`GET /api/stats/daily`). |
+| `VISITS_TOKEN_TTL`, `VISITS_RETENTION_DAYS` | Optional: visit beacon token lifetime (seconds, default 3600) and how long raw visit rows are kept (days, default 90). |
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Admin
 
-## Contributing
+Contact messages are read at `/admin/messages/{identifier}/{token}` (JSON at `/api/messages/{identifier}/{token}`), using an admin user's identifier and token. Set these up with Artisan:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Command | What it does |
+| --- | --- |
+| `php artisan make:admin {email}` | Create an admin user. |
+| `php artisan set:identifier {email} {identifier}` | Set the admin's URL identifier. |
+| `php artisan set:token {email} {token}` | Set the admin's access token. |
+| `php artisan unblock {ip}` | Remove an IP address from the banned list. |
+| `php artisan visits:prune` | Delete visit rows past the retention period, keeping daily totals (scheduled daily). |
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The scheduler (`php artisan schedule:run` every minute, from cron) is needed for the daily prune.

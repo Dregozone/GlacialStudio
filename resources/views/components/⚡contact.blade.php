@@ -21,6 +21,11 @@ new class extends Component {
 
     public ?string $successMessage = null;
 
+    /**
+     * Bumped on every submit so the error summary is re-created, re-announced and re-focused each time.
+     */
+    public int $submissionAttempts = 0;
+
     public function mount(): void
     {
         $this->name = (string) old('name', $this->name);
@@ -43,6 +48,7 @@ new class extends Component {
 
         $this->successMessage = null;
         $this->resetValidation();
+        $this->submissionAttempts++;
 
         if (empty($this->cfTurnstileResponse)) {
             $this->addError('cfTurnstileResponse', 'Please complete the security check.');
@@ -202,13 +208,18 @@ new class extends Component {
                 </h3>
 
                 @if ($successMessage || session('success'))
-                    <div class="mb-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+                    <div class="mb-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300" role="status">
                         {{ $successMessage ?? session('success') }}
                     </div>
                 @endif
 
                 @if ($errors->any())
-                    <div class="mb-4 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200" role="alert">
+                    <div id="contact-error-summary"
+                        wire:key="contact-error-summary-{{ $submissionAttempts }}"
+                        x-init="$el.focus()"
+                        tabindex="-1"
+                        class="mb-4 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-rose-400/60"
+                        role="alert">
                         Please correct the highlighted fields and try again.
                     </div>
                 @endif
@@ -219,36 +230,39 @@ new class extends Component {
                     <div>
                         <label for="contact-name" class="block text-xs font-medium text-glacier-300 mb-2 font-sans">Name</label>
                         <input id="contact-name" type="text" name="name" wire:model="name" required
+                            @error('name') aria-invalid="true" aria-describedby="contact-name-error" @enderror
                             @class([
                                 'w-full rounded-xl bg-white/5 px-4 py-3 text-sm text-white placeholder-glacier-500 focus:outline-hidden focus:ring-2',
                                 'border border-white/6 focus:ring-primary-500/30' => ! $errors->has('name'),
                                 'border border-rose-500/40 focus:ring-rose-500/30' => $errors->has('name'),
                             ])>
                         @error('name')
-                            <p class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+                            <p id="contact-name-error" class="mt-2 text-xs text-rose-300">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
                         <label for="contact-email" class="block text-xs font-medium text-glacier-300 mb-2 font-sans">Email</label>
                         <input id="contact-email" type="email" name="email" wire:model="email" required
+                            @error('email') aria-invalid="true" aria-describedby="contact-email-error" @enderror
                             @class([
                                 'w-full rounded-xl bg-white/5 px-4 py-3 text-sm text-white placeholder-glacier-500 focus:outline-hidden focus:ring-2',
                                 'border border-white/6 focus:ring-primary-500/30' => ! $errors->has('email'),
                                 'border border-rose-500/40 focus:ring-rose-500/30' => $errors->has('email'),
                             ])>
                         @error('email')
-                            <p class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+                            <p id="contact-email-error" class="mt-2 text-xs text-rose-300">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
                         <label for="contact-message" class="block text-xs font-medium text-glacier-300 mb-2 font-sans">Message</label>
-                        <textarea id="contact-message" rows="3" name="message" wire:model="message" required @class([
+                        <textarea id="contact-message" rows="3" name="message" wire:model="message" required
+                            @error('message') aria-invalid="true" aria-describedby="contact-message-error" @enderror @class([
                             'w-full resize-none rounded-xl bg-white/5 px-4 py-3 text-sm text-white placeholder-glacier-500 focus:outline-hidden focus:ring-2',
                             'border border-white/6 focus:ring-primary-500/30' => ! $errors->has('message'),
                             'border border-rose-500/40 focus:ring-rose-500/30' => $errors->has('message'),
                         ])></textarea>
                         @error('message')
-                            <p class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+                            <p id="contact-message-error" class="mt-2 text-xs text-rose-300">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
@@ -266,7 +280,7 @@ new class extends Component {
                             ></div>
                         </div>
                         @error('cfTurnstileResponse')
-                            <p class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+                            <p id="contact-turnstile-error" class="mt-2 text-xs text-rose-300">{{ $message }}</p>
                         @enderror
                     </div>
                     <x-honeypot livewire-model="honeypotData" />

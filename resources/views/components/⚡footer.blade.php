@@ -35,7 +35,7 @@ new class extends Component {};
 
             {{-- Quick Links --}}
             <nav aria-label="Footer navigation">
-                <h3 class="text-sm font-semibold mb-5 uppercase tracking-widest text-glacier-300 font-sans">Quick Links</h3>
+                <h2 class="text-sm font-semibold mb-5 uppercase tracking-widest text-glacier-300 font-sans">Quick Links</h2>
                 <ul class="space-y-3">
                     <li>
                         <a href="#products" class="text-glacier-400 hover:text-white transition-colors duration-200 text-sm inline-flex items-center gap-2 group">
@@ -66,7 +66,7 @@ new class extends Component {};
 
             {{-- Contact Info --}}
             <div>
-                <h3 class="text-sm font-semibold mb-5 uppercase tracking-widest text-glacier-300 font-sans">Contact</h3>
+                <h2 class="text-sm font-semibold mb-5 uppercase tracking-widest text-glacier-300 font-sans">Contact</h2>
                 <ul class="space-y-3">
                     <li class="flex items-center space-x-3">
                         <i class="fa-solid fa-envelope text-primary-400/60 text-xs" aria-hidden="true"></i>
@@ -83,16 +83,16 @@ new class extends Component {};
         {{-- Bottom Section --}}
         <div class="border-t border-white/6 pt-8">
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="text-glacier-500 text-xs">
+                <div class="text-glacier-400 text-xs">
                     © {{ date('Y') }} Glacial Studio. All rights reserved.
                 </div>
                 <div class="flex space-x-6 text-xs">
                     <a href="{{ route('privacy-policy') }}"
-                        class="text-glacier-500 hover:text-white transition-colors duration-200">
+                        class="text-glacier-400 hover:text-white transition-colors duration-200">
                         Privacy Policy
                     </a>
                     <a href="{{ route('terms-of-service') }}"
-                        class="text-glacier-500 hover:text-white transition-colors duration-200">
+                        class="text-glacier-400 hover:text-white transition-colors duration-200">
                         Terms of Service
                     </a>
                 </div>

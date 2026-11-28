@@ -95,14 +95,14 @@ new class extends Component {
                             @else
                                 @if ($service->one_time_price !== null)
                                     <div class="space-y-0.5">
-                                        <span class="text-glacier-500 text-xs uppercase tracking-widest font-sans">Starting from</span>
+                                        <span class="text-glacier-400 text-xs uppercase tracking-widest font-sans">Starting from</span>
                                         <div class="text-2xl font-bold text-primary-400 font-sans">
                                             £{{ $service->one_time_price }}
                                         </div>
                                     </div>
                                 @else
                                     <div class="space-y-0.5">
-                                        <span class="text-glacier-500 text-xs uppercase tracking-widest font-sans">Monthly</span>
+                                        <span class="text-glacier-400 text-xs uppercase tracking-widest font-sans">Monthly</span>
                                         <div class="text-2xl font-bold text-primary-400 font-sans">
                                             £{{ $service->monthly_price }}
                                         </div>

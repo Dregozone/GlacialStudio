@@ -11,7 +11,7 @@ new #[Layout('layouts::app')] #[Title('Meet the Owner - Glacial Studio')] class 
 <div>
     <livewire:header />
 
-    <main class="min-h-screen bg-glacier-950">
+    <main id="main-content" class="min-h-screen bg-glacier-950">
         <div class="container-custom py-20 lg:py-28">
             <div class="max-w-5xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
                 <div class="space-y-6" x-data="{ shown: false }" x-intersect.once="shown = true">
@@ -76,7 +76,7 @@ new #[Layout('layouts::app')] #[Title('Meet the Owner - Glacial Studio')] class 
                     </div>
                     <div class="mt-5 px-1">
                         <p class="text-white font-semibold">Anders Learmonth</p>
-                        <p class="text-glacier-500 text-sm">Founder & Lead Developer</p>
+                        <p class="text-glacier-400 text-sm">Founder & Lead Developer</p>
                     </div>
                 </div>
             </div>

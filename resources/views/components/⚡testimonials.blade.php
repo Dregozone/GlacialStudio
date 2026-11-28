@@ -85,7 +85,7 @@ new class extends Component {
 
                         {{-- Project Stats --}}
                         <div class="mt-5 pt-4 border-t border-white/6">
-                            <div class="flex items-center justify-between text-sm text-glacier-500">
+                            <div class="flex items-center justify-between text-sm text-glacier-400">
                                 <span class="flex items-center gap-2">
                                     <i class="fa-solid fa-calendar text-glacier-600 text-xs" aria-hidden="true"></i>
                                     Project Date

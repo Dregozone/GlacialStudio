@@ -58,9 +58,9 @@ new class extends Component {
                     {{-- Product Image --}}
                     <div class="relative overflow-hidden">
                         @if (file_exists('img/' . $product->img))
-                            <img src="{{ asset('img/' . $product->img) }}"
+                            <x-picture :file="$product->img"
                                 class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-700"
-                                alt="{{ $product->name }}" />
+                                :alt="$product->name" />
                             <div class="absolute inset-0 bg-linear-to-t from-glacier-950/80 via-glacier-950/20 to-transparent"></div>
                         @else
                             <div class="w-full h-48 bg-linear-to-br from-primary-500/10 to-cyan-500/10 flex items-center justify-center">

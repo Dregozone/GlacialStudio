@@ -86,12 +86,12 @@ new class extends Component {};
 
             {{-- Main Heading with Word Rotation --}}
             <h1
-                aria-label="We build extraordinary digital experiences"
+                aria-label="I build extraordinary digital experiences"
                 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold text-white mb-6 leading-[1.1] tracking-tight"
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 200ms;"
             >
-                We Build
+                I Build
                 <span class="block mt-2" aria-hidden="true"
                     x-data="{
                         words: ['Extraordinary', 'Innovative', 'Beautiful', 'Powerful'],
@@ -131,8 +131,8 @@ new class extends Component {};
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 400ms;"
             >
-                Transform your ideas into powerful web applications with cutting-edge technology and professional design.
-                Let's build something extraordinary together.
+                Glacial Studio turns your ideas into fast, reliable websites and web applications. You work directly
+                with the developer who builds them, from the first call to launch and beyond.
             </p>
 
             {{-- CTAs --}}
@@ -147,7 +147,7 @@ new class extends Component {};
                 </a>
                 <a href="#products" class="btn-secondary group">
                     <i class="fa-solid fa-eye mr-2.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
-                    View Our Work
+                    See My Work
                 </a>
             </div>
 

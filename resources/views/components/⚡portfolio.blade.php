@@ -18,7 +18,7 @@ new class extends Component {
 
 ?>
 
-<section class="section-padding scroll-mt-20 lg:scroll-mt-24 bg-glacier-950 relative overflow-hidden" id="pastWork">
+<section class="section-padding scroll-mt-20 lg:scroll-mt-24 bg-glacier-950 relative overflow-hidden" id="portfolio">
     {{-- Top gradient line --}}
     <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-white/6 to-transparent" aria-hidden="true"></div>
 
@@ -39,14 +39,14 @@ new class extends Component {
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 100ms;"
             >
-                Our <span class="gradient-text">Past Work</span>
+                Past <span class="gradient-text">Work</span>
             </h2>
             <p
                 class="text-lg text-glacier-400 max-w-3xl mx-auto leading-relaxed"
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 200ms;"
             >
-                Take a look at some of our previous projects and the impact we've made for our clients.
+                Take a look at some previous projects and the difference they've made for their owners.
             </p>
         </div>
 
@@ -83,19 +83,15 @@ new class extends Component {
                             {{ $pastWork->description }}
                         </p>
 
-                        {{-- Project Stats --}}
-                        <div class="mt-5 pt-4 border-t border-white/6">
-                            <div class="flex items-center justify-between text-sm text-glacier-400">
-                                <span class="flex items-center gap-2">
-                                    <i class="fa-solid fa-calendar text-glacier-600 text-xs" aria-hidden="true"></i>
-                                    Project Date
-                                </span>
-                                <span class="flex items-center gap-2">
+                        {{-- Project Type --}}
+                        @if (filled($pastWork->type))
+                            <div class="mt-5 pt-4 border-t border-white/6">
+                                <span class="flex items-center gap-2 text-sm text-glacier-400">
                                     <i class="fa-solid fa-code text-glacier-600 text-xs" aria-hidden="true"></i>
-                                    Web Development
+                                    {{ ucfirst($pastWork->type) }}
                                 </span>
                             </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             @endforeach
@@ -112,7 +108,7 @@ new class extends Component {
                     Ready to Start Your Project?
                 </h3>
                 <p class="text-glacier-400 mb-6 leading-relaxed">
-                    Let's discuss how we can bring your vision to life with our expertise and modern development approach.
+                    Let's talk about how I can bring your vision to life with a modern, practical development approach.
                 </p>
                 <a href="#contact" class="btn-primary group">
                     <i class="fa-solid fa-rocket mr-2 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>

@@ -15,7 +15,7 @@ new #[Layout('layouts::app')] #[Title('Glacial Studio - Modern Web Development &
         <livewire:about />
         <livewire:hero2 />
         <livewire:products />
-        <livewire:testimonials />
+        <livewire:portfolio />
         <livewire:services />
         <livewire:contact />
     </main>

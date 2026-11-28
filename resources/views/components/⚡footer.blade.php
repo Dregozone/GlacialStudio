@@ -21,13 +21,13 @@ new class extends Component {};
                     </span>
                 </div>
                 <p class="text-glacier-400 leading-relaxed mb-6 max-w-md text-sm">
-                    Professional web development and digital solutions. We create modern, effective web applications
-                    that drive business growth and user engagement.
+                    Professional web development and digital solutions from a one-person studio. Modern, effective web
+                    applications that drive business growth, built by the developer you speak to.
                 </p>
                 <div class="flex space-x-3">
                     <a href="https://www.facebook.com/GlacialStudioWebSolutions" target="_blank" rel="noreferrer"
                         class="w-10 h-10 bg-white/5 border border-white/6 rounded-xl flex items-center justify-center hover:bg-primary-500/20 hover:border-primary-500/30 hover:text-primary-400 transition-all duration-300 text-glacier-400"
-                        aria-label="Follow us on Facebook">
+                        aria-label="Follow Glacial Studio on Facebook">
                         <i class="fa-brands fa-facebook text-sm" aria-hidden="true"></i>
                     </a>
                 </div>

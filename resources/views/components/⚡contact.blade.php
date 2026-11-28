@@ -120,7 +120,7 @@ new class extends Component {
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 200ms;"
             >
-                Ready to start your next project? Let's discuss how we can bring your vision to life.
+                Ready to start your next project? Let's talk about how I can bring your vision to life.
             </p>
         </div>
 
@@ -143,7 +143,7 @@ new class extends Component {
                     <br />
                     <br />
                     
-                    Please check back later or follow us on social media for updates.
+                    Please check back later or follow Glacial Studio on Facebook for updates.
                 </p>
             </div>
         </div>
@@ -161,7 +161,7 @@ new class extends Component {
                         Contact Information
                     </h3>
                     <p class="text-glacier-400 leading-relaxed">
-                        While we're not taking new projects right now, feel free to reach out for future opportunities or general inquiries.
+                        While I'm not taking new projects right now, feel free to reach out for future opportunities or general enquiries.
                     </p>
                 </div>
 
@@ -194,7 +194,7 @@ new class extends Component {
                             <h4 class="font-semibold text-white text-sm font-sans">Social Media</h4>
                             <a href="https://www.facebook.com/GlacialStudioWebSolutions" target="_blank" rel="noreferrer"
                                 class="text-primary-400 hover:text-primary-300 transition-colors duration-200 text-sm">
-                                Follow us on Facebook
+                                Follow Glacial Studio on Facebook
                             </a>
                         </div>
                     </div>

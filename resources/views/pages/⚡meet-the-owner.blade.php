@@ -41,10 +41,6 @@ new #[Layout('layouts::app')] #[Title('Meet the Owner - Glacial Studio')] class 
                             collaborative approach from start to finish.
                         </p>
                         <p>
-                            This page is a starting point to share more about my background, how I work, and what I care about.
-                            I'll keep adding more detail over time.
-                        </p>
-                        <p>
                             My personal blog is
                             <a href="https://dregozone.com" target="_blank" rel="noopener noreferrer"
                                 class="text-primary-300 hover:text-primary-200 underline underline-offset-4 transition-colors duration-200">

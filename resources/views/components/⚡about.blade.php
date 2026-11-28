@@ -34,7 +34,7 @@ new class extends Component {};
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 200ms;"
             >
-                We specialize in creating modern, effective web solutions that drive business growth and user engagement.
+                A one-person studio creating modern, effective web solutions that drive business growth and user engagement.
             </p>
         </div>
 
@@ -67,12 +67,12 @@ new class extends Component {};
             >
                 <div class="space-y-5">
                     <h3 class="text-2xl font-display font-semibold text-white">
-                        Our Mission
+                        The Mission
                     </h3>
                     <p class="text-glacier-400 leading-relaxed">
-                        At Glacial Studio, we believe in the power of technology to transform businesses and create
-                        meaningful digital experiences. Our mission is to deliver affordable, effective web solutions
-                        that exceed expectations and drive real results.
+                        Glacial Studio exists to show how technology can transform businesses and create meaningful
+                        digital experiences. I deliver affordable, effective web solutions that exceed expectations and
+                        drive real results, and you work with me directly the whole way through.
                     </p>
                     <p class="text-sm text-glacier-400">
                         Want to know more about the founder?
@@ -130,7 +130,7 @@ new class extends Component {};
                             <i class="fa-solid fa-users text-cyan-400" aria-hidden="true"></i>
                         </div>
                         <h4 class="font-semibold text-white mb-1.5 text-sm font-sans">Customer Focus</h4>
-                        <p class="text-xs text-glacier-400 leading-relaxed">Your success is our priority</p>
+                        <p class="text-xs text-glacier-400 leading-relaxed">Your success is my priority</p>
                     </div>
                 </div>
             </div>

@@ -11,7 +11,7 @@ new #[Layout('layouts::app')] #[Title('Privacy Policy - Glacial Studio')] class 
 <div>
     <livewire:header />
 
-    <div class="min-h-screen bg-glacier-950">
+    <main id="main-content" class="min-h-screen bg-glacier-950">
         <div class="container-custom py-20 lg:py-28">
             <div class="max-w-4xl mx-auto">
                 {{-- Page Header --}}
@@ -227,7 +227,7 @@ new #[Layout('layouts::app')] #[Title('Privacy Policy - Glacial Studio')] class 
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <livewire:footer />
 </div>

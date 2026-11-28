@@ -55,6 +55,10 @@ new class extends Component {};
                         <div class="text-3xl sm:text-4xl font-bold text-primary-400 mb-1 font-sans"
                             x-data="{ current: 0, target: 5 }"
                             x-intersect.once="
+                                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                    current = target;
+                                    return;
+                                }
                                 let start = performance.now();
                                 const step = (now) => {
                                     const progress = Math.min((now - start) / 1500, 1);
@@ -64,7 +68,7 @@ new class extends Component {};
                                 requestAnimationFrame(step);
                             "
                         >
-                            <span x-text="current">0</span><span>%</span>
+                            <span class="sr-only">5%</span><span aria-hidden="true"><span x-text="current">5</span>%</span>
                         </div>
                         <div class="text-sm text-glacier-400">of profits donated</div>
                     </div>
@@ -72,6 +76,10 @@ new class extends Component {};
                         <div class="text-3xl sm:text-4xl font-bold text-accent-400 mb-1 font-sans"
                             x-data="{ current: 0, target: 100 }"
                             x-intersect.once="
+                                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                    current = target;
+                                    return;
+                                }
                                 let start = performance.now();
                                 const step = (now) => {
                                     const progress = Math.min((now - start) / 2000, 1);
@@ -81,7 +89,7 @@ new class extends Component {};
                                 requestAnimationFrame(step);
                             "
                         >
-                            <span x-text="current">0</span><span>%</span>
+                            <span class="sr-only">100%</span><span aria-hidden="true"><span x-text="current">100</span>%</span>
                         </div>
                         <div class="text-sm text-glacier-400">commitment to change</div>
                     </div>

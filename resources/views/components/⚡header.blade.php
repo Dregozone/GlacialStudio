@@ -11,6 +11,8 @@ new class extends Component {};
         class="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
         x-data="{ mobileMenuOpen: false, scrolled: false }"
         x-init="window.addEventListener('scroll', () => { scrolled = window.pageYOffset > 20 })"
+        @keydown.escape.window="if (mobileMenuOpen) { mobileMenuOpen = false; $refs.menuToggle.focus(); }"
+        @click.outside="mobileMenuOpen = false"
         :class="scrolled ? 'bg-glacier-950/80 backdrop-blur-2xl border-b border-white/6 shadow-lg shadow-black/10' : ''"
     >
         <div class="container-custom">
@@ -55,8 +57,11 @@ new class extends Component {};
                     {{-- Mobile Menu Button --}}
                     <button
                         class="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl text-glacier-300 hover:text-white hover:bg-white/10 transition-all duration-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
+                        type="button"
+                        x-ref="menuToggle"
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        :aria-expanded="mobileMenuOpen"
+                        aria-expanded="false"
+                        :aria-expanded="mobileMenuOpen.toString()"
                         aria-label="Toggle navigation menu"
                         aria-controls="mobile-menu"
                     >

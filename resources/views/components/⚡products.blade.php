@@ -113,7 +113,7 @@ new class extends Component {
                                     </span>
                                 @else
                                     <span class="text-primary-400 font-semibold">
-                                        £{{ number_format($product->monthly_price, 2) }} <span class="text-glacier-500 text-sm">/ month</span>
+                                        £{{ number_format($product->monthly_price, 2) }} <span class="text-glacier-400 text-sm">/ month</span>
                                     </span>
                                 @endif
                             @endif
@@ -122,7 +122,7 @@ new class extends Component {
                         {{-- Features --}}
                         @if ($product->features !== [])
                             <div class="mb-6">
-                                <h4 class="text-xs font-semibold text-glacier-500 mb-3 uppercase tracking-widest font-sans">Features</h4>
+                                <h4 class="text-xs font-semibold text-glacier-400 mb-3 uppercase tracking-widest font-sans">Features</h4>
                                 <ul class="space-y-2">
                                     @foreach ($product->features as $feature)
                                         <li class="flex items-center text-sm text-glacier-400">

@@ -42,7 +42,7 @@
 
     {{-- Skip to content (accessibility) --}}
     <a href="#main-content"
-        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-200 focus:px-4 focus:py-2 focus:bg-primary-600 focus:text-white focus:rounded-lg focus:text-sm focus:font-medium">
+        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-200 focus:px-4 focus:py-2 focus:bg-primary-700 focus:text-white focus:rounded-lg focus:text-sm focus:font-medium">
         Skip to main content
     </a>
 
@@ -132,7 +132,7 @@
                     </button>
                     <button
                         @click="accept()"
-                        class="px-5 py-2.5 text-sm text-white bg-primary-600 hover:bg-primary-500 rounded-xl shadow-lg shadow-primary-600/25 transition-all duration-200 font-semibold focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
+                        class="px-5 py-2.5 text-sm text-white bg-primary-700 hover:bg-primary-800 rounded-xl shadow-lg shadow-primary-700/25 transition-all duration-200 font-semibold focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
                     >
                         Accept All
                     </button>

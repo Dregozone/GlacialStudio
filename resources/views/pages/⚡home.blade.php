@@ -8,14 +8,16 @@ new #[Layout('layouts::app')] #[Title('Glacial Studio - Modern Web Development &
 
 ?>
 
-<main id="main-content" class="overflow-x-hidden bg-glacier-950" x-data>
+<div class="overflow-x-hidden bg-glacier-950" x-data>
     <livewire:header />
-    <livewire:hero />
-    <livewire:about />
-    <livewire:hero2 />
-    <livewire:products />
-    <livewire:testimonials />
-    <livewire:services />
-    <livewire:contact />
+    <main id="main-content">
+        <livewire:hero />
+        <livewire:about />
+        <livewire:hero2 />
+        <livewire:products />
+        <livewire:testimonials />
+        <livewire:services />
+        <livewire:contact />
+    </main>
     <livewire:footer />
-</main>
+</div>

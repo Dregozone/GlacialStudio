@@ -74,7 +74,7 @@ new class extends Component {};
                         meaningful digital experiences. Our mission is to deliver affordable, effective web solutions
                         that exceed expectations and drive real results.
                     </p>
-                    <p class="text-sm text-glacier-500">
+                    <p class="text-sm text-glacier-400">
                         Want to know more about the founder?
                         <a href="{{ route('meet-the-owner') }}" class="text-primary-300 hover:text-primary-200 underline underline-offset-4 transition-colors duration-200">
                             Meet the Owner
@@ -103,7 +103,7 @@ new class extends Component {};
                             </div>
                             <div>
                                 <cite class="text-white font-semibold not-italic block">Anders Learmonth</cite>
-                                <p class="text-glacier-500 text-sm">Founder & Lead Developer</p>
+                                <p class="text-glacier-400 text-sm">Founder & Lead Developer</p>
                             </div>
                         </footer>
                     </blockquote>
@@ -116,21 +116,21 @@ new class extends Component {};
                             <i class="fa-solid fa-rocket text-primary-400" aria-hidden="true"></i>
                         </div>
                         <h4 class="font-semibold text-white mb-1.5 text-sm font-sans">Fast Delivery</h4>
-                        <p class="text-xs text-glacier-500 leading-relaxed">Quick turnaround without compromising quality</p>
+                        <p class="text-xs text-glacier-400 leading-relaxed">Quick turnaround without compromising quality</p>
                     </div>
                     <div class="glass-card text-center p-5 group hover:border-accent-400/20">
                         <div class="w-11 h-11 bg-accent-500/10 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-accent-500/20 transition-colors duration-300">
                             <i class="fa-solid fa-shield-halved text-accent-400" aria-hidden="true"></i>
                         </div>
                         <h4 class="font-semibold text-white mb-1.5 text-sm font-sans">Reliable</h4>
-                        <p class="text-xs text-glacier-500 leading-relaxed">Secure, stable, and scalable solutions</p>
+                        <p class="text-xs text-glacier-400 leading-relaxed">Secure, stable, and scalable solutions</p>
                     </div>
                     <div class="glass-card text-center p-5 group hover:border-cyan-400/20">
                         <div class="w-11 h-11 bg-cyan-500/10 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-cyan-500/20 transition-colors duration-300">
                             <i class="fa-solid fa-users text-cyan-400" aria-hidden="true"></i>
                         </div>
                         <h4 class="font-semibold text-white mb-1.5 text-sm font-sans">Customer Focus</h4>
-                        <p class="text-xs text-glacier-500 leading-relaxed">Your success is our priority</p>
+                        <p class="text-xs text-glacier-400 leading-relaxed">Your success is our priority</p>
                     </div>
                 </div>
             </div>

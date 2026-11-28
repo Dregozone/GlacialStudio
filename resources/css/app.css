@@ -147,7 +147,7 @@
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-white bg-primary-600 rounded-xl shadow-lg shadow-primary-600/25 hover:bg-primary-500 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-glacier-900 transition-all duration-300;
+  @apply inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold text-white bg-primary-700 rounded-xl shadow-lg shadow-primary-700/25 hover:bg-primary-800 hover:shadow-xl hover:shadow-primary-600/30 hover:-translate-y-0.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-glacier-900 transition-all duration-300;
 }
 
 @utility btn-danger {

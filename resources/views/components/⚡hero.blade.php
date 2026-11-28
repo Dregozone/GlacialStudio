@@ -36,20 +36,34 @@ new class extends Component {};
     {{-- Handle flash messages --}}
     @foreach (['success', 'fail', 'msg'] as $type)
         @if (Session::has($type))
-            <div id="{{ $type }}" @class([
+            <div id="{{ $type }}"
+                x-data="{
+                    show: true,
+                    timer: null,
+                    start() { clearTimeout(this.timer); this.timer = setTimeout(() => this.show = false, 10000); },
+                    pause() { clearTimeout(this.timer); },
+                }"
+                x-init="start()"
+                x-show="show"
+                @mouseenter="pause()"
+                @mouseleave="start()"
+                @focusin="pause()"
+                @focusout="start()"
+                @keydown.escape="show = false"
+                @class([
+                'flex items-center gap-4',
                 'fixed top-24 left-1/2 transform -translate-x-1/2 z-60 px-6 py-3 rounded-xl backdrop-blur-xl text-white font-medium shadow-xl border',
                 'bg-green-500/90 border-green-400/30' => $type == 'success',
                 'bg-red-500/90 border-red-400/30' => $type == 'fail',
                 'bg-primary-500/90 border-primary-400/30' => $type == 'msg',
-            ]) role="alert">
-                {{ Session::get($type) }}
+            ]) role="{{ $type == 'fail' ? 'alert' : 'status' }}">
+                <span>{{ Session::get($type) }}</span>
+                <button type="button" @click="show = false"
+                    class="-mr-2 flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+                    aria-label="Dismiss message">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
-
-            <script>
-                setTimeout(() => {
-                    document.getElementById('{{ $type }}').style.display = "none";
-                }, 5000);
-            </script>
         @endif
     @endforeach
 
@@ -72,19 +86,24 @@ new class extends Component {};
 
             {{-- Main Heading with Word Rotation --}}
             <h1
+                aria-label="We build extraordinary digital experiences"
                 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold text-white mb-6 leading-[1.1] tracking-tight"
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 200ms;"
             >
                 We Build
-                <span class="block mt-2"
+                <span class="block mt-2" aria-hidden="true"
                     x-data="{
                         words: ['Extraordinary', 'Innovative', 'Beautiful', 'Powerful'],
                         currentIndex: 0,
                         currentWord: 'Extraordinary',
                         transitioning: false,
                         init() {
+                            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
                             setInterval(() => {
+                                if (reducedMotion.matches) {
+                                    return;
+                                }
                                 this.transitioning = true;
                                 setTimeout(() => {
                                     this.currentIndex = (this.currentIndex + 1) % this.words.length;
@@ -99,7 +118,6 @@ new class extends Component {};
                         class="gradient-text inline-block transition-all duration-500"
                         :class="transitioning ? 'opacity-0 translate-y-3 blur-xs' : 'opacity-100 translate-y-0 blur-0'"
                         x-text="currentWord"
-                        aria-live="polite"
                     >Extraordinary</span>
                 </span>
                 <span class="block mt-2 text-glacier-300 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light">
@@ -139,19 +157,19 @@ new class extends Component {};
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 700ms;"
             >
-                <div class="flex items-center space-x-2.5 text-glacier-500">
+                <div class="flex items-center space-x-2.5 text-glacier-400">
                     <div class="w-8 h-8 rounded-full bg-primary-500/10 flex items-center justify-center">
                         <i class="fa-solid fa-check text-primary-400 text-xs" aria-hidden="true"></i>
                     </div>
                     <span class="text-sm font-medium">Professional Quality</span>
                 </div>
-                <div class="flex items-center space-x-2.5 text-glacier-500">
+                <div class="flex items-center space-x-2.5 text-glacier-400">
                     <div class="w-8 h-8 rounded-full bg-primary-500/10 flex items-center justify-center">
                         <i class="fa-solid fa-bolt text-primary-400 text-xs" aria-hidden="true"></i>
                     </div>
                     <span class="text-sm font-medium">Fast Delivery</span>
                 </div>
-                <div class="flex items-center space-x-2.5 text-glacier-500">
+                <div class="flex items-center space-x-2.5 text-glacier-400">
                     <div class="w-8 h-8 rounded-full bg-primary-500/10 flex items-center justify-center">
                         <i class="fa-solid fa-shield-halved text-primary-400 text-xs" aria-hidden="true"></i>
                     </div>
@@ -173,7 +191,7 @@ new class extends Component {};
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
                 </svg>
             </div>
-            <span class="text-xs text-glacier-600 font-medium tracking-wider uppercase">Explore</span>
+            <span class="text-xs text-glacier-400 font-medium tracking-wider uppercase">Explore</span>
         </button>
     </div>
 </section>

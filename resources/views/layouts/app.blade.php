@@ -4,19 +4,39 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description"
-        content="Glacial Studio - Professional web development and digital solutions. Creating modern, effective web applications and digital experiences.">
-    <meta name="keywords" content="web development, digital solutions, Laravel, modern web applications">
-    <meta name="author" content="Glacial Studio">
+    @php
+        $pageTitle = $title ?? 'Glacial Studio - Modern Web Development & Digital Solutions';
+        $pageDescription = $description ?? 'Glacial Studio - Professional web development and digital solutions. Creating modern, effective web applications and digital experiences.';
+        $canonicalUrl = url()->current();
+        $socialImageUrl = asset('img/og-image.jpg');
+    @endphp
 
-    {{-- <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" /> --}}
-    {{-- <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> --}}
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="author" content="Glacial Studio">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+
+    {{-- Open Graph / social sharing --}}
+    <meta property="og:site_name" content="Glacial Studio">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $socialImageUrl }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Glacial Studio - web development studio">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $socialImageUrl }}">
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="shortcut icon" href="/favicon.ico" />
-    {{-- <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" /> --}}
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Glacial Studio" />
     <link rel="manifest" href="/site.webmanifest" />
-
-    <title>{{ $title ?? 'Glacial Studio - Modern Web Development & Digital Solutions' }}</title>
 
     <!-- Modern Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

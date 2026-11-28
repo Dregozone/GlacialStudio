@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminMessageController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VisitBeaconController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,8 @@ Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/meet-the-owner', 'pages::meet-the-owner')->name('meet-the-owner');
 Route::livewire('/privacy-policy', 'pages::privacy-policy')->name('privacy-policy');
 Route::livewire('/terms-of-service', 'pages::terms-of-service')->name('terms-of-service');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/my-ip', function () {
     return response()

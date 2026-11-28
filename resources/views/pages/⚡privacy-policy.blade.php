@@ -4,7 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts::app')] #[Title('Privacy Policy - Glacial Studio')] class extends Component {};
+new #[Layout('layouts::app', ['description' => 'How Glacial Studio collects, uses and protects personal data, including contact form messages and anonymous, cookie-free visit counting.'])] #[Title('Privacy Policy - Glacial Studio')] class extends Component {};
 
 ?>
 

@@ -4,7 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts::app')] #[Title('Terms of Service - Glacial Studio')] class extends Component {};
+new #[Layout('layouts::app', ['description' => 'The terms that apply to using the Glacial Studio website and its web development, consulting and support services.'])] #[Title('Terms of Service - Glacial Studio')] class extends Component {};
 
 ?>
 

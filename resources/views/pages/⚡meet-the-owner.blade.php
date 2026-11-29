@@ -4,7 +4,26 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts::app')] #[Title('Meet the Owner - Glacial Studio')] class extends Component {};
+new #[Layout('layouts::app', ['description' => 'Meet Anders Learmonth, founder and lead developer of Glacial Studio: the person who plans, builds and supports every project.', 'ogType' => 'profile'])] #[Title('Meet the Owner - Glacial Studio')] class extends Component
+{
+    /**
+     * Schema.org description of the founder for search engines.
+     *
+     * @return array<string, mixed>
+     */
+    public function structuredData(): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'Person',
+            'name' => 'Anders Learmonth',
+            'jobTitle' => 'Founder & Lead Developer',
+            'url' => route('meet-the-owner'),
+            'worksFor' => ['@type' => 'ProfessionalService', 'name' => 'Glacial Studio', 'url' => route('home')],
+            'sameAs' => ['https://dregozone.com'],
+        ];
+    }
+};
 
 ?>
 
@@ -84,4 +103,8 @@ new #[Layout('layouts::app')] #[Title('Meet the Owner - Glacial Studio')] class 
     </main>
 
     <livewire:footer />
+
+    <script type="application/ld+json">
+        {!! json_encode($this->structuredData(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+    </script>
 </div>

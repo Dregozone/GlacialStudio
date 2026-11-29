@@ -37,7 +37,7 @@ new #[Layout('layouts::app')] #[Title('Privacy Policy - Glacial Studio')] class 
                         :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                         style="transition: all 0.7s ease; transition-delay: 200ms;"
                     >
-                        Last updated: {{ date('F j, Y') }}
+                        Last updated: {{ \Illuminate\Support\Carbon::parse(config('legal.privacy_updated'))->format('j F Y') }}
                     </p>
                 </div>
 
@@ -47,150 +47,140 @@ new #[Layout('layouts::app')] #[Title('Privacy Policy - Glacial Studio')] class 
                     <section>
                         <h2 class="text-2xl font-display font-semibold text-white mb-4">Introduction</h2>
                         <p class="text-glacier-400 leading-relaxed mb-4">
-                            Glacial Studio ("we", "our", or "us") is committed to protecting your privacy. This Privacy
-                            Policy explains how we collect, use, disclose, and safeguard your information when you visit
-                            our website or use our services.
+                            Glacial Studio ("I", "me" or "Glacial Studio") is a one-person web development studio based
+                            in the United Kingdom, and is the controller of the personal data described here. This policy
+                            explains what this website collects, why, who it is shared with and how long it is kept.
                         </p>
                         <p class="text-glacier-400 leading-relaxed">
-                            By using our website and services, you consent to the data practices described in this
-                            policy.
+                            The site is deliberately light on data: there are no accounts, no newsletter, no advertising
+                            and no analytics cookies.
                         </p>
                     </section>
 
                     <section>
-                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Information We Collect</h2>
+                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Information I Collect</h2>
 
-                        <h3 class="text-lg font-semibold text-glacier-200 mb-3 font-sans">Personal Information</h3>
-                        <p class="text-glacier-400 leading-relaxed mb-4">
-                            We may collect personal information that you voluntarily provide to us when you:
-                        </p>
+                        <h3 class="text-lg font-semibold text-glacier-200 mb-3 font-sans">When you use the contact form</h3>
                         <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
-                            <li>Contact us through our website forms</li>
-                            <li>Request a quote for our services</li>
-                            <li>Subscribe to our newsletter</li>
-                            <li>Engage with our social media accounts</li>
-                            <li>Apply for employment opportunities</li>
+                            <li>Your name, email address and message</li>
+                            <li>Your IP address, which is passed to Cloudflare Turnstile to check that the message comes
+                                from a person, and used to block repeated abuse. It is not saved with your message.</li>
                         </ul>
 
+                        <h3 class="text-lg font-semibold text-glacier-200 mb-3 font-sans">When you email me</h3>
+                        <p class="text-glacier-400 leading-relaxed mb-6">
+                            Your email address and anything you choose to include in your email.
+                        </p>
+
+                        <h3 class="text-lg font-semibold text-glacier-200 mb-3 font-sans">When you browse the site</h3>
+                        <p class="text-glacier-400 leading-relaxed">
+                            Pages are counted anonymously, as described under "Anonymous Visit Counting" below. Like
+                            any web server, the hosting provider may briefly keep standard server logs (such as IP
+                            address and browser type) for security and troubleshooting.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-display font-semibold text-white mb-4">How I Use Your Information</h2>
+                        <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
+                            <li>To read and reply to your enquiry, and to discuss or carry out any work you ask for
+                                (lawful basis: taking steps at your request before entering a contract, or legitimate
+                                interests in answering enquiries)</li>
+                            <li>To protect the contact form from spam and abuse (lawful basis: legitimate interests)</li>
+                            <li>To understand, in aggregate, how many people visit the site (lawful basis: legitimate
+                                interests)</li>
+                            <li>To comply with legal obligations</li>
+                        </ul>
+                        <p class="text-glacier-400 leading-relaxed">
+                            Your information is never sold, and is not used for marketing unless you ask for it.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Who Your Information Is Shared With</h2>
                         <p class="text-glacier-400 leading-relaxed mb-4">
-                            This information may include:
+                            A small number of service providers process data on my behalf, only to run the site:
                         </p>
                         <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
-                            <li>Name and contact information (email, phone number)</li>
-                            <li>Company name and job title</li>
-                            <li>Project requirements and specifications</li>
-                            <li>Communication preferences</li>
+                            <li><strong class="text-glacier-200">Cloudflare Turnstile</strong> checks contact form submissions for spam. See
+                                <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="text-primary-400 hover:text-primary-300 underline underline-offset-2">Cloudflare's privacy policy</a>.</li>
+                            <li><strong class="text-glacier-200">Email provider:</strong> when a message arrives, a notification containing your
+                                name, email address and message is sent to me through a transactional email service.</li>
+                            <li><strong class="text-glacier-200">Hosting provider:</strong> the website and its database are hosted by a third-party
+                                provider.</li>
                         </ul>
-
-                        <h3 class="text-lg font-semibold text-glacier-200 mb-3 font-sans">Automatically Collected Information</h3>
-                        <p class="text-glacier-400 leading-relaxed mb-4">
-                            When you visit our website, we automatically collect certain information about your device,
-                            including:
+                        <p class="text-glacier-400 leading-relaxed">
+                            Information may also be disclosed if the law requires it.
                         </p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-display font-semibold text-white mb-4">How Long Information Is Kept</h2>
                         <ul class="list-disc list-inside text-glacier-400 space-y-2 marker:text-primary-500/50">
-                            <li>IP address and location data</li>
-                            <li>Browser type and version</li>
-                            <li>Operating system</li>
-                            <li>Pages visited and time spent on each page</li>
-                            <li>Referring website</li>
-                            <li>Device information</li>
-                        </ul>
-                    </section>
-
-                    <section>
-                        <h2 class="text-2xl font-display font-semibold text-white mb-4">How We Use Your Information</h2>
-                        <p class="text-glacier-400 leading-relaxed mb-4">
-                            We use the information we collect to:
-                        </p>
-                        <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
-                            <li>Provide and maintain our web development services</li>
-                            <li>Respond to your inquiries and provide customer support</li>
-                            <li>Send you project updates and communications</li>
-                            <li>Improve our website and services</li>
-                            <li>Comply with legal obligations</li>
-                            <li>Protect against fraud and abuse</li>
-                        </ul>
-                    </section>
-
-                    <section>
-                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Information Sharing and Disclosure</h2>
-                        <p class="text-glacier-400 leading-relaxed mb-4">
-                            We do not sell, trade, or otherwise transfer your personal information to third parties
-                            without your consent, except in the following circumstances:
-                        </p>
-                        <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
-                            <li><strong class="text-glacier-200">Service Providers:</strong> We may share information with trusted third-party
-                                service providers who assist us in operating our website and providing services</li>
-                            <li><strong class="text-glacier-200">Legal Requirements:</strong> We may disclose information if required by law or
-                                to protect our rights and safety</li>
-                            <li><strong class="text-glacier-200">Business Transfers:</strong> In the event of a merger, acquisition, or sale of
-                                assets, your information may be transferred</li>
+                            <li><strong class="text-glacier-200">Contact messages</strong> are deleted automatically
+                                {{ config('legal.contact_message_retention_months') }} months after they were last
+                                updated. If we go on to work together, project correspondence is kept for as long as
+                                needed for the project and any legal or accounting obligations.</li>
+                            <li><strong class="text-glacier-200">Individual visit records</strong> are deleted after
+                                {{ config('visits.retention_days') }} days; only anonymous daily totals are kept.</li>
                         </ul>
                     </section>
 
                     <section>
                         <h2 class="text-2xl font-display font-semibold text-white mb-4">Data Security</h2>
                         <p class="text-glacier-400 leading-relaxed">
-                            We implement appropriate technical and organizational security measures to protect your
-                            personal information against unauthorized access, alteration, disclosure, or destruction.
-                            However, no method of transmission over the internet is 100% secure.
+                            Appropriate technical and organisational measures are used to protect your personal
+                            information, including encrypted connections (HTTPS) and restricted access to stored
+                            messages. However, no method of transmission over the internet is 100% secure.
                         </p>
                     </section>
 
                     <section>
                         <h2 class="text-2xl font-display font-semibold text-white mb-4">Your Rights</h2>
                         <p class="text-glacier-400 leading-relaxed mb-4">
-                            Under UK data protection law, you have the following rights:
+                            Under UK data protection law (the UK GDPR and the Data Protection Act 2018), you have the
+                            following rights:
                         </p>
                         <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
-                            <li><strong class="text-glacier-200">Access:</strong> Request a copy of the personal data we hold about you</li>
+                            <li><strong class="text-glacier-200">Access:</strong> Request a copy of the personal data held about you</li>
                             <li><strong class="text-glacier-200">Rectification:</strong> Request correction of inaccurate personal data</li>
                             <li><strong class="text-glacier-200">Erasure:</strong> Request deletion of your personal data</li>
                             <li><strong class="text-glacier-200">Restriction:</strong> Request restriction of processing of your data</li>
                             <li><strong class="text-glacier-200">Portability:</strong> Request transfer of your data to another controller</li>
                             <li><strong class="text-glacier-200">Objection:</strong> Object to processing of your personal data</li>
                         </ul>
-                        <p class="text-glacier-400 leading-relaxed">
-                            To exercise these rights, please contact us using the information provided below.
-                        </p>
-                    </section>
-
-                    <section>
-                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Cookies and Tracking Technologies</h2>
-                        <p class="text-glacier-400 leading-relaxed">
-                            We use cookies and similar tracking technologies to enhance your browsing experience and
-                            analyze website traffic. You can control cookie settings through your browser preferences.
-                        </p>
-                    </section>
-
-                    <section>
-                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Anonymous Visit Counting</h2>
                         <p class="text-glacier-400 leading-relaxed mb-4">
-                            We count how many people visit our website each day, without cookies and without storing
-                            your IP address. When you view a page, your IP address and browser type are combined with a
-                            random value that changes every day and turned into a one-way code. Only that code, the page
-                            you viewed and the date are kept.
+                            To exercise these rights, please get in touch using the details below.
                         </p>
                         <p class="text-glacier-400 leading-relaxed">
-                            The daily random value is thrown away at the end of each day, so the code can't be traced
-                            back to you or used to recognise you on another day. Individual visit records are deleted
-                            after 90 days; only the daily totals are kept.
+                            If you are unhappy with how your data has been handled, you can complain to the
+                            Information Commissioner's Office (ICO):
+                            <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer" class="text-primary-400 hover:text-primary-300 underline underline-offset-2">ico.org.uk/make-a-complaint</a>.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Cookies</h2>
+                        <p class="text-glacier-400 leading-relaxed">
+                            This site only uses cookies that are strictly necessary for it to work: a session cookie and
+                            a security (XSRF) cookie that protects forms from cross-site request forgery. They contain no
+                            personal profile, are not used for tracking or analytics, and are not shared with anyone.
+                            Because they are strictly necessary, they don't need your consent.
                         </p>
                     </section>
 
                     <section>
                         <h2 class="text-2xl font-display font-semibold text-white mb-4">Third-Party Links</h2>
                         <p class="text-glacier-400 leading-relaxed">
-                            Our website may contain links to third-party websites. We are not responsible for the
-                            privacy practices of these external sites. We encourage you to review their privacy
-                            policies.
+                            This website links to other websites, including products built by Glacial Studio and
+                            social media pages. Those sites have their own privacy policies, so please review them.
                         </p>
                     </section>
 
                     <section>
                         <h2 class="text-2xl font-display font-semibold text-white mb-4">Children's Privacy</h2>
                         <p class="text-glacier-400 leading-relaxed">
-                            Our services are not intended for children under 13 years of age. We do not knowingly
+                            This website is not intended for children under 13 years of age, and I do not knowingly
                             collect personal information from children under 13.
                         </p>
                     </section>
@@ -198,20 +188,20 @@ new #[Layout('layouts::app')] #[Title('Privacy Policy - Glacial Studio')] class 
                     <section>
                         <h2 class="text-2xl font-display font-semibold text-white mb-4">Changes to This Privacy Policy</h2>
                         <p class="text-glacier-400 leading-relaxed">
-                            We may update this Privacy Policy from time to time. We will notify you of any changes by
-                            posting the new Privacy Policy on this page and updating the "Last updated" date.
+                            This Privacy Policy may be updated from time to time. Changes are posted on this page and
+                            the "Last updated" date above is changed.
                         </p>
                     </section>
 
                     <section>
                         <h2 class="text-2xl font-display font-semibold text-white mb-4">Contact Us</h2>
                         <p class="text-glacier-400 leading-relaxed mb-4">
-                            If you have any questions about this Privacy Policy or our data practices, please contact
-                            us:
+                            If you have any questions about this Privacy Policy or how your data is handled, please get
+                            in touch:
                         </p>
                         <div class="bg-white/3 border border-white/6 rounded-xl p-6">
                             <p class="text-white font-medium">Glacial Studio</p>
-                            <p class="text-glacier-400 text-sm">Email: info@glacialstudio.com</p>
+                            <p class="text-glacier-400 text-sm">Email: hello@glacialstudio.co.uk</p>
                             <p class="text-glacier-400 text-sm">Location: United Kingdom</p>
                         </div>
                     </section>

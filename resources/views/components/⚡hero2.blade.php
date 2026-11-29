@@ -110,8 +110,8 @@ new class extends Component {};
                             Every Purchase Helps
                         </h3>
                         <p class="text-glacier-400 leading-relaxed mb-6">
-                            Every purchase you make helps us to help them. Together, we can create a positive impact on
-                            our planet and its inhabitants.
+                            Every purchase you make helps Glacial Studio help them. Together, we can create a positive
+                            impact on our planet and its inhabitants.
                         </p>
                         <div class="flex items-center justify-center gap-6 text-sm">
                             <span class="flex items-center gap-2 text-glacier-400">

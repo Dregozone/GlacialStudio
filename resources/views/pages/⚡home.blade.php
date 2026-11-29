@@ -39,7 +39,7 @@ new #[Layout('layouts::app', ['description' => 'Glacial Studio is a UK web devel
         <livewire:about />
         <livewire:hero2 />
         <livewire:products />
-        <livewire:testimonials />
+        <livewire:portfolio />
         <livewire:services />
         <livewire:contact />
     </main>

@@ -39,7 +39,7 @@ new class extends Component {
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 100ms;"
             >
-                Our <span class="gradient-text">Services</span>
+                Glacial Studio <span class="gradient-text">Services</span>
             </h2>
             <p
                 class="text-lg text-glacier-400 max-w-3xl mx-auto leading-relaxed"
@@ -47,7 +47,7 @@ new class extends Component {
                 style="transition: all 0.7s ease; transition-delay: 200ms;"
             >
                 Comprehensive web development and digital solutions tailored to your business needs.
-                From concept to deployment, we handle every aspect of your project.
+                From concept to deployment, I handle every aspect of your project myself.
             </p>
         </div>
 
@@ -151,7 +151,7 @@ new class extends Component {
                             <i class="fa-solid fa-headset text-xl text-cyan-400" aria-hidden="true"></i>
                         </div>
                         <h4 class="font-semibold text-white mb-2 font-sans">Ongoing Support</h4>
-                        <p class="text-sm text-glacier-400 leading-relaxed">We're here to help after launch</p>
+                        <p class="text-sm text-glacier-400 leading-relaxed">I'm here to help after launch</p>
                     </div>
                 </div>
             </div>

@@ -50,7 +50,7 @@ new class extends Component {};
                 <div class="flex items-center space-x-3">
                     <a href="https://www.facebook.com/GlacialStudioWebSolutions" target="_blank" rel="noreferrer"
                         class="hidden sm:flex w-10 h-10 items-center justify-center rounded-full text-glacier-400 hover:text-white hover:bg-white/10 transition-all duration-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
-                        aria-label="Follow us on Facebook">
+                        aria-label="Follow Glacial Studio on Facebook">
                         <i class="fa-brands fa-facebook text-lg" aria-hidden="true"></i>
                     </a>
 

@@ -10,7 +10,7 @@ uses(RefreshDatabase::class);
 it('gives the hero heading a stable accessible name and hides the rotating word', function () {
     $this->get('/')
         ->assertSuccessful()
-        ->assertSee('aria-label="We build extraordinary digital experiences"', false)
+        ->assertSee('aria-label="I build extraordinary digital experiences"', false)
         ->assertSee('<span class="block mt-2" aria-hidden="true"', false)
         ->assertSee("matchMedia('(prefers-reduced-motion: reduce)')", false)
         ->assertDontSee('aria-live="polite"', false);

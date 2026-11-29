@@ -12,6 +12,7 @@ Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/meet-the-owner', 'pages::meet-the-owner')->name('meet-the-owner');
 Route::livewire('/privacy-policy', 'pages::privacy-policy')->name('privacy-policy');
 Route::livewire('/terms-of-service', 'pages::terms-of-service')->name('terms-of-service');
+Route::livewire('/products/{product:slug}', 'pages::product')->name('products.show');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

@@ -142,7 +142,7 @@ new class extends Component {};
                 style="transition: all 0.7s ease; transition-delay: 550ms;"
             >
                 <a href="#services" class="btn-primary group">
-                    <i class="fa-regular fa-handshake mr-2.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
+                    <i class="fa-solid fa-handshake mr-2.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
                     Start Your Project
                 </a>
                 <a href="#products" class="btn-secondary group">

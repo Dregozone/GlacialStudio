@@ -46,7 +46,7 @@ new class extends Component {};
                 style="transition: all 0.8s ease; transition-delay: 300ms;"
             >
                 <div class="relative z-10 rounded-2xl overflow-hidden">
-                    <img src="{{ asset('img/wedding-morning-tsp.png') }}"
+                    <x-picture file="founder.png"
                         class="w-full h-80 sm:h-96 object-cover"
                         alt="Anders Learmonth - Founder of Glacial Studio" />
                     {{-- Image overlay gradient --}}

@@ -59,8 +59,8 @@ new class extends Component {
                 >
                     {{-- Project Image --}}
                     <div class="relative overflow-hidden">
-                        <img src="{{ asset("img/{$pastWork->img}") }}"
-                            alt="{{ $pastWork->name }} - Project screenshot"
+                        <x-picture :file="$pastWork->img"
+                            :alt="$pastWork->name . ' - Project screenshot'"
                             class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-700" />
                         <div class="absolute inset-0 bg-linear-to-t from-glacier-950/80 via-glacier-950/20 to-transparent"></div>
 

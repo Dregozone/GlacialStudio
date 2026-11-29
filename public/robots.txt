@@ -1,6 +1,5 @@
 User-agent: *
-Disallow: /
-
-User-agent: Googlebot
 Disallow: /archive
 Allow: /
+
+Sitemap: https://glacialstudio.co.uk/sitemap.xml

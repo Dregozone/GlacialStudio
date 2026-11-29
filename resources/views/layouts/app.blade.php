@@ -4,30 +4,57 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description"
-        content="Glacial Studio - Professional web development and digital solutions. Creating modern, effective web applications and digital experiences.">
-    <meta name="keywords" content="web development, digital solutions, Laravel, modern web applications">
-    <meta name="author" content="Glacial Studio">
+    @php
+        $pageTitle = $title ?? 'Glacial Studio - Modern Web Development & Digital Solutions';
+        $pageDescription = $description ?? 'Glacial Studio - Professional web development and digital solutions. Creating modern, effective web applications and digital experiences.';
+        $canonicalUrl = url()->current();
+        $socialImageUrl = asset('img/og-image.jpg');
+    @endphp
 
-    {{-- <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" /> --}}
-    {{-- <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> --}}
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="author" content="Glacial Studio">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+
+    {{-- Open Graph / social sharing --}}
+    <meta property="og:site_name" content="Glacial Studio">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $socialImageUrl }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Glacial Studio - web development studio">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $socialImageUrl }}">
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="shortcut icon" href="/favicon.ico" />
-    {{-- <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" /> --}}
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Glacial Studio" />
     <link rel="manifest" href="/site.webmanifest" />
-
-    <title>{{ $title ?? 'Glacial Studio - Modern Web Development & Digital Solutions' }}</title>
 
     <!-- Modern Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://challenges.cloudflare.com" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-        integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+    {{-- Font Awesome: only the core, solid and brands styles the site uses (not the regular style or v4 shims). --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/fontawesome.min.css"
+        integrity="sha512-v8QQ0YQ3H4K6Ic3PJkym91KoeNT5S3PnDKvqnwqFD1oiqIl653crGZplPdU5KKtHjO0QKcQ2aUlQZYjHczkmGw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/solid.min.css"
+        integrity="sha512-DzC7h7+bDlpXPDQsX/0fShhf1dLxXlHuhPBkBo/5wJWRoTU6YL7moeiNoej6q3wh5ti78C57Tu1JwTNlcgHSjg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/brands.min.css"
+        integrity="sha512-58P9Hy7II0YeXLv+iFiLCv1rtLW47xmiRpC1oFafeKNShp8V5bKV/ciVtYqbk2YfxXQMt58DjNfkXFOn62xE+g=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <!-- Styles / Scripts -->
@@ -68,77 +95,6 @@
         >
             <i class="fa-solid fa-arrow-up text-sm group-hover:scale-110 transition-transform duration-200"></i>
         </button>
-    </div>
-
-    {{-- GDPR Cookie Consent Banner --}}
-    <div
-        x-data="{
-            show: false,
-            init() {
-                if (!localStorage.getItem('gs-cookie-consent')) {
-                    setTimeout(() => this.show = true, 1500);
-                }
-            },
-            accept() {
-                localStorage.setItem('gs-cookie-consent', JSON.stringify({
-                    essential: true,
-                    analytics: true,
-                    timestamp: Date.now()
-                }));
-                this.show = false;
-            },
-            essentialOnly() {
-                localStorage.setItem('gs-cookie-consent', JSON.stringify({
-                    essential: true,
-                    analytics: false,
-                    timestamp: Date.now()
-                }));
-                this.show = false;
-            }
-        }"
-        x-show="show"
-        x-transition:enter="transition ease-out duration-500"
-        x-transition:enter-start="translate-y-full opacity-0"
-        x-transition:enter-end="translate-y-0 opacity-100"
-        x-transition:leave="transition ease-in duration-300"
-        x-transition:leave-start="translate-y-0 opacity-100"
-        x-transition:leave-end="translate-y-full opacity-0"
-        x-cloak
-        class="fixed bottom-0 inset-x-0 z-100 p-4 sm:p-6"
-        role="dialog"
-        aria-label="Cookie consent"
-        aria-describedby="cookie-description"
-    >
-        <div class="max-w-4xl mx-auto bg-glacier-900/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/30">
-            <div class="flex flex-col lg:flex-row items-start lg:items-center gap-5">
-                <div class="flex-1">
-                    <div class="flex items-center gap-2.5 mb-2.5">
-                        <div class="w-8 h-8 rounded-full bg-accent-400/20 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-cookie-bite text-accent-400 text-sm"></i>
-                        </div>
-                        <h3 class="text-white font-semibold font-sans text-base">We value your privacy</h3>
-                    </div>
-                    <p id="cookie-description" class="text-glacier-400 text-sm leading-relaxed">
-                        We use essential cookies to keep our site running smoothly. We'd also like to set optional analytics cookies to help us improve your experience.
-                        <a href="{{ route('privacy-policy') }}" class="text-primary-400 hover:text-primary-300 underline underline-offset-2 transition-colors duration-200">Learn more</a>
-                    </p>
-                </div>
-                <div class="flex flex-col sm:flex-row gap-3 shrink-0 w-full sm:w-auto">
-                    <button
-                        @click="essentialOnly()"
-                        class="px-5 py-2.5 text-sm text-glacier-300 hover:text-white border border-white/10 rounded-xl hover:border-white/25 hover:bg-white/5 transition-all duration-200 font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50"
-                    >
-                        Essential Only
-                    </button>
-                    <button
-                        @click="accept()"
-                        class="px-5 py-2.5 text-sm text-white bg-primary-700 hover:bg-primary-800 rounded-xl shadow-lg shadow-primary-700/25 transition-all duration-200 font-semibold focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
-                    >
-                        Accept All
-                    </button>
-                </div>
-            </div>
-        </div>
     </div>
 
     {{-- Honeypot link: hidden from people, disallowed in robots.txt. Whatever follows it is flagged as a bot for the day. --}}

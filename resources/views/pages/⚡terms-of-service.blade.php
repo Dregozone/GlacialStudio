@@ -4,7 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts::app')] #[Title('Terms of Service - Glacial Studio')] class extends Component {};
+new #[Layout('layouts::app', ['description' => 'The terms that apply to using the Glacial Studio website and its web development, consulting and support services.'])] #[Title('Terms of Service - Glacial Studio')] class extends Component {};
 
 ?>
 
@@ -37,7 +37,7 @@ new #[Layout('layouts::app')] #[Title('Terms of Service - Glacial Studio')] clas
                         :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                         style="transition: all 0.7s ease; transition-delay: 200ms;"
                     >
-                        Last updated: {{ date('F j, Y') }}
+                        Last updated: {{ \Illuminate\Support\Carbon::parse(config('legal.terms_updated'))->format('j F Y') }}
                     </p>
                 </div>
 
@@ -81,7 +81,7 @@ new #[Layout('layouts::app')] #[Title('Terms of Service - Glacial Studio')] clas
                         </p>
                         <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
                             <li>Provide accurate and complete information</li>
-                            <li>Maintain the security of your account and information</li>
+                            <li>Keep any access details we share with you (for example, hosting or admin logins) secure</li>
                             <li>Not use our services for any illegal or unauthorized purpose</li>
                             <li>Not interfere with or disrupt our services</li>
                             <li>Comply with all applicable laws and regulations</li>
@@ -95,7 +95,8 @@ new #[Layout('layouts::app')] #[Title('Terms of Service - Glacial Studio')] clas
                             For paid services:
                         </p>
                         <ul class="list-disc list-inside text-glacier-400 space-y-2 mb-6 marker:text-primary-500/50">
-                            <li>Payment terms will be specified in individual project agreements</li>
+                            <li>No payments are taken on this website. Payment terms will be specified in individual
+                                project agreements or quotes</li>
                             <li>All prices are quoted in British Pounds (GBP) unless otherwise stated</li>
                             <li>Payment is due according to the agreed schedule</li>
                             <li>Late payments may result in service suspension</li>
@@ -214,7 +215,7 @@ new #[Layout('layouts::app')] #[Title('Terms of Service - Glacial Studio')] clas
                         </p>
                         <div class="bg-white/3 border border-white/6 rounded-xl p-6">
                             <p class="text-white font-medium">Glacial Studio</p>
-                            <p class="text-glacier-400 text-sm">Email: info@glacialstudio.com</p>
+                            <p class="text-glacier-400 text-sm">Email: hello@glacialstudio.co.uk</p>
                             <p class="text-glacier-400 text-sm">Location: United Kingdom</p>
                         </div>
                     </section>

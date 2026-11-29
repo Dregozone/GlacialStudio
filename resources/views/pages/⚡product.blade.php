@@ -133,7 +133,7 @@ new #[Layout('layouts::app')] class extends Component
 
                 @if ($product->hasImage())
                     <div class="glass-card p-3 overflow-hidden">
-                        <img src="{{ asset('img/'.$product->img) }}" alt="{{ $product->name }}" class="w-full rounded-xl object-cover" />
+                        <x-picture :file="$product->img" :alt="$product->name" :eager="true" class="w-full rounded-xl object-cover" />
                     </div>
                 @endif
             </div>

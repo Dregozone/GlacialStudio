@@ -15,7 +15,7 @@ new class extends Component {};
             {{-- Company Info --}}
             <div class="lg:col-span-2">
                 <div class="flex items-center space-x-3 mb-6">
-                    <img src="{{ asset('img/gs-logo.png') }}" class="h-9" alt="" aria-hidden="true" />
+                    <x-picture file="gs-logo.png" class="h-9 w-auto" alt="" aria-hidden="true" />
                     <span class="text-xl font-display font-semibold">
                         Glacial <span class="gradient-text">Studio</span>
                     </span>

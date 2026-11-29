@@ -16,7 +16,7 @@
     {{-- Product Image --}}
     <a href="{{ route('products.show', $product) }}" class="relative overflow-hidden block" tabindex="-1" aria-hidden="true">
         @if ($product->hasImage())
-            <img src="{{ asset('img/' . $product->img) }}"
+            <x-picture :file="$product->img"
                 class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-700"
                 alt="" />
             <div class="absolute inset-0 bg-linear-to-t from-glacier-950/80 via-glacier-950/20 to-transparent"></div>

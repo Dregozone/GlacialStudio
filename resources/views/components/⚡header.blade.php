@@ -21,7 +21,7 @@ new class extends Component {};
                 <a href="{{ route('home') }}"
                     class="flex items-center space-x-3 group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400 rounded-lg"
                     aria-label="Glacial Studio - Home">
-                    <img src="{{ asset('img/gs-logo.png') }}" class="h-8 lg:h-10 transition-transform duration-300 group-hover:scale-105" alt="" aria-hidden="true" />
+                    <x-picture file="gs-logo.png" :eager="true" class="h-8 lg:h-10 w-auto transition-transform duration-300 group-hover:scale-105" alt="" aria-hidden="true" />
                     <span class="text-xl lg:text-2xl font-display font-semibold text-white">
                         Glacial <span class="gradient-text">Studio</span>
                     </span>

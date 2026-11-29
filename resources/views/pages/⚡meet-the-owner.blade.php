@@ -87,9 +87,8 @@ new #[Layout('layouts::app', ['description' => 'Meet Anders Learmonth, founder a
                     style="transition: all 0.8s ease; transition-delay: 150ms;"
                 >
                     <div class="rounded-2xl overflow-hidden relative">
-                        <img src="{{ asset('img/wedding-morning-tsp.png') }}"
+                        <x-picture file="founder.png"
                             class="w-full h-80 sm:h-96 object-cover"
-                            loading="lazy"
                             alt="Anders Learmonth - Founder of Glacial Studio" />
                         <div class="absolute inset-0 bg-linear-to-t from-glacier-950/60 via-transparent to-transparent"></div>
                     </div>

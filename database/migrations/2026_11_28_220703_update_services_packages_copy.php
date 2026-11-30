@@ -26,7 +26,7 @@ return new class extends Migration
      */
     private const ORIGINAL = [
         'Web Application Development' => [
-            'description' => 'Speak with our team of experts to get your web application developed.',
+            'description' => 'Work directly with the developer to plan, build and launch your web application, with no hand-offs along the way.',
             'features' => '',
         ],
         'Consulting' => [

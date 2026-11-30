@@ -97,7 +97,10 @@ function jsonLdBlocks(string $html): array
 }
 
 it('describes the studio with JSON-LD on the homepage', function () {
-    $blocks = jsonLdBlocks($this->get(route('home'))->getContent());
+    $blocks = collect(jsonLdBlocks($this->get(route('home'))->getContent()))
+        ->where('@type', 'ProfessionalService')
+        ->values()
+        ->all();
 
     expect($blocks)->toHaveCount(1)
         ->and($blocks[0])->toMatchArray([

@@ -20,6 +20,7 @@ class PageVisit extends Model
         'date',
         'visitor_hash',
         'path',
+        'referrer_host',
     ];
 
     /**

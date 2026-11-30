@@ -112,7 +112,7 @@ new class extends Component {
                         </div>
 
                         {{-- Action Button --}}
-                        <a href="#contact" class="btn-primary w-full group mt-auto">
+                        <a href="#contact" class="btn-primary w-full group mt-auto" data-track="cta" data-track-target="service-{{ \Illuminate\Support\Str::slug($service->name) }}">
                             <i class="fa-solid fa-arrow-right mr-2 group-hover:translate-x-1 transition-transform duration-200" aria-hidden="true"></i>
                             Get Started
                         </a>

@@ -7,7 +7,7 @@ import vm from 'node:vm';
  * Runs the visit beacon script from the layout in a fake browser, so its timing can be
  * checked without a real one. Blade's @js(...) calls are swapped for test values.
  */
-function loadBeacon({ visibilityState = 'visible', webdriver = false } = {}) {
+function loadBeacon({ visibilityState = 'visible', webdriver = false, referrer = '' } = {}) {
     const layout = readFileSync(new URL('../../resources/views/layouts/app.blade.php', import.meta.url), 'utf8');
     const script = layout
         .match(/Anonymous visit count.*?<script>([\s\S]*?)<\/script>/s)[1]
@@ -28,7 +28,7 @@ function loadBeacon({ visibilityState = 'visible', webdriver = false } = {}) {
 
     const browser = {
         window: { ...listen('window'), location: { pathname: '/meet-the-owner' } },
-        document: { ...listen('document'), visibilityState },
+        document: { ...listen('document'), visibilityState, referrer },
         navigator: {
             webdriver,
             sendBeacon: (url, body) => beacons.push({ url, body: Object.fromEntries(body) }),
@@ -80,7 +80,7 @@ test('sends one beacon after 5 seconds on a visible page', () => {
     page.wait(10000);
     page.interact();
 
-    assert.deepEqual(page.beacons, [{ url: '/v', body: { token: 'test-token', path: '/meet-the-owner' } }]);
+    assert.deepEqual(page.beacons, [{ url: '/v', body: { token: 'test-token', path: '/meet-the-owner', referrer: '' } }]);
 });
 
 for (const event of ['scroll', 'pointermove', 'touchstart', 'keydown']) {
@@ -119,4 +119,12 @@ test('never sends when the browser is driven by automation', () => {
     page.wait(5000);
 
     assert.equal(page.beacons.length, 0);
+});
+
+test('sends the referring page so the server can keep its domain', () => {
+    const page = loadBeacon({ referrer: 'https://www.google.com/search?q=glacial' });
+
+    page.interact();
+
+    assert.equal(page.beacons[0].body.referrer, 'https://www.google.com/search?q=glacial');
 });

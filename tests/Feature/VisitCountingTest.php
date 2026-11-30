@@ -167,7 +167,7 @@ it('stores no IP address', function () {
     $storedValues = implode('|', PageVisit::query()->first()->getAttributes());
 
     expect($storedValues)->not->toContain(VISITOR_IP)
-        ->and(Schema::getColumnListing('page_visits'))->toBe(['id', 'date', 'visitor_hash', 'path', 'created_at']);
+        ->and(Schema::getColumnListing('page_visits'))->toBe(['id', 'date', 'visitor_hash', 'path', 'created_at', 'referrer_host']);
 });
 
 it('stores only a site path', function (mixed $path, string $storedPath) {
@@ -194,7 +194,9 @@ it('disallows the honeypot link in robots.txt', function () {
 it('mentions anonymous visit counting on the privacy page', function () {
     $this->get(route('privacy-policy'))
         ->assertSuccessful()
-        ->assertSee('Anonymous Visit Counting');
+        ->assertSee('Anonymous Visit Counting</h2>', false)
+        ->assertSee('one-way code')
+        ->assertSee('never the full address');
 });
 
 it('prunes visit rows past the retention period and keeps their daily totals', function () {

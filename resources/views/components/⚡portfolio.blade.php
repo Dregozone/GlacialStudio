@@ -112,7 +112,7 @@ new class extends Component {
                 </p>
                 <a href="#contact" class="btn-primary group">
                     <i class="fa-solid fa-rocket mr-2 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
-                    Get Started Today
+                    {{ \App\Enums\StudioAvailability::current()->portfolioCta() }}
                 </a>
             </div>
         </div>

@@ -3,6 +3,9 @@
 
 **Name:** {{ $contactMessage->name }}<br>
 **Email:** {{ $contactMessage->email }}<br>
+@foreach ($contactMessage->qualifyingDetails() as $label => $answer)
+**{{ $label }}:** {{ $answer }}<br>
+@endforeach
 **Received:** {{ $contactMessage->created_at->format('j M Y, H:i T') }}
 
 <x-mail::panel>

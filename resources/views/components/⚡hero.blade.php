@@ -141,9 +141,9 @@ new class extends Component {};
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 550ms;"
             >
-                <a href="#services" class="btn-primary group">
+                <a href="{{ \App\Enums\StudioAvailability::current()->isAcceptingWork() ? '#services' : '#contact' }}" class="btn-primary group">
                     <i class="fa-solid fa-handshake mr-2.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
-                    Start Your Project
+                    {{ \App\Enums\StudioAvailability::current()->heroCta() }}
                 </a>
                 <a href="#products" class="btn-secondary group">
                     <i class="fa-solid fa-eye mr-2.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>

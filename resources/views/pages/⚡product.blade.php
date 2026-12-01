@@ -108,19 +108,19 @@ new #[Layout('layouts::app')] class extends Component
 
                     <div class="flex flex-col sm:flex-row gap-4">
                         @if ($product->demo_request)
-                            <a href="{{ $this->demoRequestUrl() }}" class="btn-primary group">
+                            <a href="{{ $this->demoRequestUrl() }}" class="btn-primary group" data-track="cta" data-track-target="demo-request">
                                 <i class="fa-solid fa-calendar mr-2" aria-hidden="true"></i>
                                 {{ $product->cta_label ?? 'Request a demo' }}
                             </a>
                             @if ($product->isLive())
-                                <a href="{{ $product->link }}" target="_blank" rel="noopener noreferrer" class="btn-secondary group">
+                                <a href="{{ $product->link }}" target="_blank" rel="noopener noreferrer" class="btn-secondary group" data-track="product" data-track-target="{{ $product->slug }}">
                                     <i class="fa-solid fa-external-link-alt mr-2" aria-hidden="true"></i>
                                     Visit site
                                     <span class="sr-only">(opens in a new tab)</span>
                                 </a>
                             @endif
                         @elseif ($product->isLive())
-                            <a href="{{ $product->link }}" target="_blank" rel="noopener noreferrer" class="btn-primary group">
+                            <a href="{{ $product->link }}" target="_blank" rel="noopener noreferrer" class="btn-primary group" data-track="product" data-track-target="{{ $product->slug }}">
                                 <i class="fa-solid fa-external-link-alt mr-2" aria-hidden="true"></i>
                                 {{ $product->cta_label ?? 'Visit site' }}
                                 <span class="sr-only">(opens in a new tab)</span>

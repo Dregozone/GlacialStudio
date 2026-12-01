@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PageEventName;
 use App\Models\ContactMessage;
+use App\Models\PageEvent;
 use App\Services\TurnstileVerifier;
 use App\Support\ContactInputSanitizer;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +36,8 @@ class FormController extends Controller
         $validated = $request->validate(ContactInputSanitizer::rules());
 
         ContactMessage::query()->create($validated);
+
+        PageEvent::record($request, PageEventName::FormSubmit, 'contact', '/');
 
         return redirect()->route('home')->with('success', 'Message sent successfully!');
     }

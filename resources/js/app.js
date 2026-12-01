@@ -1,4 +1,5 @@
 import './bootstrap';
+import { startTracking } from './tracking';
 
 const scrollToHashTarget = () => {
     if (!window.location.hash) {
@@ -23,3 +24,15 @@ const scrollToHashTarget = () => {
 window.addEventListener('load', scrollToHashTarget);
 window.addEventListener('hashchange', scrollToHashTarget);
 document.addEventListener('livewire:navigated', scrollToHashTarget);
+
+const eventBeacon = document.querySelector('meta[name="gs-event-beacon"]');
+
+if (eventBeacon) {
+    startTracking({
+        window,
+        document,
+        navigator,
+        endpoint: eventBeacon.getAttribute('content'),
+        token: eventBeacon.dataset.token,
+    });
+}

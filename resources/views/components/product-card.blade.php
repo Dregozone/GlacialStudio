@@ -81,7 +81,7 @@
                 <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform duration-200" aria-hidden="true"></i>
             </a>
             @if ($product->isLive())
-                <a href="{{ $product->link }}" target="_blank" rel="noopener noreferrer"
+                <a href="{{ $product->link }}" target="_blank" rel="noopener noreferrer" data-track="product" data-track-target="{{ $product->slug }}"
                     class="btn-secondary w-full group">
                     <i class="fa-solid fa-external-link-alt mr-2 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
                     Visit Site

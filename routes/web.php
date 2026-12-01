@@ -4,8 +4,11 @@ use App\Http\Controllers\AdminMessageController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VisitBeaconController;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Spatie\Honeypot\ProtectAgainstSpam;
 
 Route::livewire('/', 'pages::home')->name('home');
@@ -22,7 +25,14 @@ Route::get('/my-ip', function () {
         ->header('X-Robots-Tag', 'noindex, nofollow');
 })->name('my-ip');
 
-Route::post('/v', [VisitBeaconController::class, 'store'])->name('visits.beacon')->withoutMiddleware(ValidateCsrfToken::class);
+/*
+ * The anonymous counting beacons check their own signed token and origin, so they skip CSRF and,
+ * like the counting itself, never start a session or set a cookie.
+ */
+$cookielessBeacon = [PreventRequestForgery::class, StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class];
+
+Route::post('/v', [VisitBeaconController::class, 'store'])->name('visits.beacon')->withoutMiddleware($cookielessBeacon);
+Route::post('/e', [VisitBeaconController::class, 'event'])->name('visits.event')->withoutMiddleware($cookielessBeacon)->middleware('throttle:60,1');
 Route::get('/archive', [VisitBeaconController::class, 'honeypot'])->name('visits.honeypot');
 
 Route::post('/contact', [FormController::class, 'submit'])->name('contact.submit')->middleware([ProtectAgainstSpam::class, 'throttle:10,1']);

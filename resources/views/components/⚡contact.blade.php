@@ -1,10 +1,12 @@
 <?php
 
 use App\Enums\BudgetBand;
+use App\Enums\PageEventName;
 use App\Enums\ProjectTimeline;
 use App\Enums\ProjectType;
 use App\Enums\StudioAvailability;
 use App\Models\ContactMessage;
+use App\Models\PageEvent;
 use App\Services\TurnstileVerifier;
 use App\Support\ContactInputSanitizer;
 use Illuminate\Support\Facades\Validator;
@@ -98,6 +100,8 @@ new class extends Component {
         )->validate();
 
         ContactMessage::query()->create($validated);
+
+        PageEvent::record(request(), PageEventName::FormSubmit, 'contact', '/');
 
         $this->reset(['name', 'email', 'message', 'projectType', 'budget', 'timeline', 'referralSource', 'cfTurnstileResponse']);
         $this->honeypotData = new HoneypotData();
@@ -259,7 +263,7 @@ new class extends Component {
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('contact.submit') }}" wire:submit="submit" class="space-y-4" novalidate>
+                <form method="POST" action="{{ route('contact.submit') }}" wire:submit="submit" class="space-y-4" novalidate data-track-form="contact">
                     @csrf
 
                     <div>
@@ -350,7 +354,7 @@ new class extends Component {
                         @enderror
                     </div>
                     <x-honeypot livewire-model="honeypotData" />
-                    <button type="submit" class="w-full btn-primary disabled:cursor-not-allowed disabled:opacity-70" wire:loading.attr="disabled" wire:target="submit">
+                    <button type="submit" data-track="cta" data-track-target="contact-send" class="w-full btn-primary disabled:cursor-not-allowed disabled:opacity-70" wire:loading.attr="disabled" wire:target="submit">
                         <span wire:loading.remove wire:target="submit">Send Message</span>
                         <span wire:loading wire:target="submit">Sending...</span>
                     </button>

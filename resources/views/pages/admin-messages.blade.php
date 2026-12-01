@@ -33,6 +33,17 @@
 
                 <p class="text-sm text-glacier-200 whitespace-pre-line mb-4">{{ $message->message }}</p>
 
+                @if ($message->qualifyingDetails() !== [])
+                    <dl class="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm mb-4">
+                        @foreach ($message->qualifyingDetails() as $label => $answer)
+                            <div class="flex gap-2">
+                                <dt class="text-glacier-400">{{ $label }}:</dt>
+                                <dd class="text-glacier-200">{{ $answer }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @endif
+
                 <div class="flex flex-wrap items-center gap-3">
                     <form method="POST" action="{{ route('admin.messages.update', [$identifier, $token, $message]) }}" class="flex flex-wrap items-center gap-3">
                         @csrf

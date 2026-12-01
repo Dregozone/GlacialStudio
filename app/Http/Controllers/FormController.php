@@ -20,19 +20,22 @@ class FormController extends Controller
             $request->input('message'),
         ));
 
+        $request->merge($contactInputSanitizer->sanitizeQualifiers(
+            $request->input('project_type'),
+            $request->input('budget'),
+            $request->input('timeline'),
+            $request->input('referral_source'),
+        ));
+
         if (! $turnstileVerifier->verify($request->input('cf-turnstile-response'), 'contact', $request->ip())) {
             return back()
-                ->withInput($request->only(['name', 'email', 'message']))
+                ->withInput($request->only(ContactInputSanitizer::FIELDS))
                 ->withErrors(['cfTurnstileResponse' => 'Security check failed. Please try again.']);
         }
 
         $validated = $request->validate(ContactInputSanitizer::rules());
 
-        ContactMessage::query()->create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'message' => $validated['message'],
-        ]);
+        ContactMessage::query()->create($validated);
 
         PageEvent::record($request, PageEventName::FormSubmit, 'contact', '/');
 

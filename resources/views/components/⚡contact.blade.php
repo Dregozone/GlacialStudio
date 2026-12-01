@@ -1,10 +1,15 @@
 <?php
 
+use App\Enums\BudgetBand;
 use App\Enums\PageEventName;
+use App\Enums\ProjectTimeline;
+use App\Enums\ProjectType;
+use App\Enums\StudioAvailability;
 use App\Models\ContactMessage;
 use App\Models\PageEvent;
 use App\Services\TurnstileVerifier;
 use App\Support\ContactInputSanitizer;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Component;
 use Spatie\Honeypot\Exceptions\SpamException;
 use Spatie\Honeypot\Http\Livewire\Concerns\HoneypotData;
@@ -16,6 +21,14 @@ new class extends Component {
     public string $email = '';
 
     public string $message = '';
+
+    public string $projectType = '';
+
+    public string $budget = '';
+
+    public string $timeline = '';
+
+    public string $referralSource = '';
 
     public string $cfTurnstileResponse = '';
 
@@ -33,6 +46,10 @@ new class extends Component {
         $this->name = (string) old('name', $this->name);
         $this->email = (string) old('email', $this->email);
         $this->message = (string) old('message', $this->message);
+        $this->projectType = (string) old('project_type', ProjectType::tryFrom((string) request()->query('type'))?->value ?? '');
+        $this->budget = (string) old('budget', '');
+        $this->timeline = (string) old('timeline', '');
+        $this->referralSource = (string) old('referral_source', '');
         $this->honeypotData = new HoneypotData();
     }
 
@@ -41,7 +58,7 @@ new class extends Component {
         try {
             app(SpamProtection::class)->check($this->honeypotData->toArray());
         } catch (SpamException) {
-            $this->reset(['name', 'email', 'message']);
+            $this->reset(['name', 'email', 'message', 'projectType', 'budget', 'timeline', 'referralSource']);
             $this->honeypotData = new HoneypotData();
             $this->successMessage = 'Message sent successfully!';
 
@@ -66,34 +83,45 @@ new class extends Component {
             return;
         }
 
+        $sanitizer = app(ContactInputSanitizer::class);
+
         [
             'name' => $this->name,
             'email' => $this->email,
             'message' => $this->message,
-        ] = app(ContactInputSanitizer::class)->sanitize($this->name, $this->email, $this->message);
+        ] = $sanitizer->sanitize($this->name, $this->email, $this->message);
 
-        $validated = $this->validate();
+        $qualifiers = $sanitizer->sanitizeQualifiers($this->projectType, $this->budget, $this->timeline, $this->referralSource);
+        $this->referralSource = (string) $qualifiers['referral_source'];
 
-        ContactMessage::query()->create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'message' => $validated['message'],
-        ]);
+        $validated = Validator::make(
+            ['name' => $this->name, 'email' => $this->email, 'message' => $this->message, ...$qualifiers],
+            ContactInputSanitizer::rules(),
+        )->validate();
+
+        ContactMessage::query()->create($validated);
 
         PageEvent::record(request(), PageEventName::FormSubmit, 'contact', '/');
 
-        $this->reset(['name', 'email', 'message', 'cfTurnstileResponse']);
+        $this->reset(['name', 'email', 'message', 'projectType', 'budget', 'timeline', 'referralSource', 'cfTurnstileResponse']);
         $this->honeypotData = new HoneypotData();
         $this->successMessage = 'Message sent successfully!';
         $this->dispatch('turnstile-reset');
     }
 
-    /**
-     * @return array{name: list<string>, email: list<string>, message: list<string>}
-     */
-    protected function rules(): array
+    public function availability(): StudioAvailability
     {
-        return ContactInputSanitizer::rules();
+        return StudioAvailability::current();
+    }
+
+    /**
+     * The booking link, shown only when one is set and the studio is taking work.
+     */
+    public function bookingUrl(): ?string
+    {
+        $bookingUrl = config('studio.booking_url');
+
+        return filled($bookingUrl) && $this->availability()->isAcceptingWork() ? $bookingUrl : null;
     }
 };
 
@@ -129,25 +157,28 @@ new class extends Component {
         </div>
 
         {{-- Availability Notice --}}
+        @php
+            $availability = $this->availability();
+            $bannerStyles = match ($availability) {
+                \App\Enums\StudioAvailability::Available => ['box' => 'bg-emerald-500/10 border-emerald-500/20', 'iconBox' => 'bg-emerald-500/20 text-emerald-400', 'icon' => 'fa-circle-check', 'title' => 'text-emerald-300', 'text' => 'text-emerald-200/80'],
+                \App\Enums\StudioAvailability::Limited => ['box' => 'bg-amber-500/10 border-amber-500/20', 'iconBox' => 'bg-amber-500/20 text-amber-400', 'icon' => 'fa-hourglass-half', 'title' => 'text-amber-300', 'text' => 'text-amber-300/80'],
+                \App\Enums\StudioAvailability::Waitlist => ['box' => 'bg-primary-500/10 border-primary-500/20', 'iconBox' => 'bg-primary-500/20 text-primary-300', 'icon' => 'fa-calendar', 'title' => 'text-primary-200', 'text' => 'text-primary-100/80'],
+            };
+        @endphp
         <div
             class="max-w-2xl mx-auto mb-12"
             :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
             style="transition: all 0.7s ease; transition-delay: 300ms;"
         >
-            <div class="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-6 text-center backdrop-blur-xs" role="status">
-                <div class="flex items-center justify-center mb-4">
-                    <div class="w-11 h-11 bg-amber-500/20 rounded-xl flex items-center justify-center mr-3">
-                        <i class="fa-solid fa-clock text-amber-400" aria-hidden="true"></i>
+            <div class="border rounded-2xl p-6 text-center backdrop-blur-xs {{ $bannerStyles['box'] }}" role="status" data-availability="{{ $availability->value }}">
+                <div class="flex items-center justify-center mb-3">
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center mr-3 {{ $bannerStyles['iconBox'] }}">
+                        <i class="fa-solid {{ $bannerStyles['icon'] }}" aria-hidden="true"></i>
                     </div>
-                    <h3 class="text-lg font-display font-semibold text-amber-300">Currently Unavailable</h3>
+                    <h3 class="text-lg font-display font-semibold {{ $bannerStyles['title'] }}">{{ $availability->bannerTitle() }}</h3>
                 </div>
-                <p class="text-amber-300/80 leading-relaxed text-sm">
-                    I am not currently taking on any new projects.
-                    
-                    <br />
-                    <br />
-                    
-                    Please check back later or follow Glacial Studio on Facebook for updates.
+                <p class="leading-relaxed text-sm {{ $bannerStyles['text'] }}">
+                    {{ $availability->bannerText() }}
                 </p>
             </div>
         </div>
@@ -165,7 +196,11 @@ new class extends Component {
                         Contact Information
                     </h3>
                     <p class="text-glacier-400 leading-relaxed">
-                        While I'm not taking new projects right now, feel free to reach out for future opportunities or general enquiries.
+                        @if ($availability->isAcceptingWork())
+                            Fill in the form with as much or as little detail as you like, or email me directly.
+                        @else
+                            I'm fully booked right now, but leave your details and I'll be in touch when a slot opens up. General enquiries are always welcome.
+                        @endif
                     </p>
                 </div>
 
@@ -208,7 +243,7 @@ new class extends Component {
             {{-- Contact Form --}}
             <div class="glass-card p-7 sm:p-8">
                 <h3 class="text-xl font-display font-semibold text-white mb-5">
-                    Send a Message
+                    {{ $availability->formHeading() }}
                 </h3>
 
                 @if ($successMessage || session('success'))
@@ -269,6 +304,37 @@ new class extends Component {
                             <p id="contact-message-error" class="mt-2 text-xs text-rose-300">{{ $message }}</p>
                         @enderror
                     </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        @foreach ([
+                            ['id' => 'contact-project-type', 'name' => 'project_type', 'model' => 'projectType', 'label' => 'Project type', 'options' => \App\Enums\ProjectType::cases()],
+                            ['id' => 'contact-budget', 'name' => 'budget', 'model' => 'budget', 'label' => 'Budget', 'options' => \App\Enums\BudgetBand::cases()],
+                            ['id' => 'contact-timeline', 'name' => 'timeline', 'model' => 'timeline', 'label' => 'Timeline', 'options' => \App\Enums\ProjectTimeline::cases()],
+                        ] as $select)
+                            <div>
+                                <label for="{{ $select['id'] }}" class="block text-xs font-medium text-glacier-300 mb-2 font-sans">{{ $select['label'] }} <span class="text-glacier-500">(optional)</span></label>
+                                <select id="{{ $select['id'] }}" name="{{ $select['name'] }}" wire:model="{{ $select['model'] }}"
+                                    @error($select['name']) aria-invalid="true" aria-describedby="{{ $select['id'] }}-error" @enderror
+                                    class="w-full rounded-xl bg-glacier-900 border border-white/6 px-4 py-3 text-sm text-white focus:outline-hidden focus:ring-2 focus:ring-primary-500/30">
+                                    <option value="">Choose…</option>
+                                    @foreach ($select['options'] as $option)
+                                        <option value="{{ $option->value }}" @selected($this->{$select['model']} === $option->value)>{{ $option->label() }}</option>
+                                    @endforeach
+                                </select>
+                                @error($select['name'])
+                                    <p id="{{ $select['id'] }}-error" class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endforeach
+                        <div>
+                            <label for="contact-referral-source" class="block text-xs font-medium text-glacier-300 mb-2 font-sans">How did you hear about me? <span class="text-glacier-500">(optional)</span></label>
+                            <input id="contact-referral-source" type="text" name="referral_source" wire:model="referralSource" maxlength="255"
+                                @error('referral_source') aria-invalid="true" aria-describedby="contact-referral-source-error" @enderror
+                                class="w-full rounded-xl bg-white/5 border border-white/6 px-4 py-3 text-sm text-white placeholder-glacier-500 focus:outline-hidden focus:ring-2 focus:ring-primary-500/30">
+                            @error('referral_source')
+                                <p id="contact-referral-source-error" class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
                     <div>
                         <div wire:ignore>
                             <div
@@ -293,6 +359,17 @@ new class extends Component {
                         <span wire:loading wire:target="submit">Sending...</span>
                     </button>
                 </form>
+
+                @if ($bookingUrl = $this->bookingUrl())
+                    <div class="mt-6 pt-6 border-t border-white/6 text-center">
+                        <p class="text-sm text-glacier-400 mb-3">Prefer to talk?</p>
+                        <a href="{{ $bookingUrl }}" target="_blank" rel="noopener noreferrer" class="btn-secondary w-full">
+                            <i class="fa-solid fa-calendar mr-2" aria-hidden="true"></i>
+                            Book a 20-minute call
+                            <span class="sr-only">(opens in a new tab)</span>
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

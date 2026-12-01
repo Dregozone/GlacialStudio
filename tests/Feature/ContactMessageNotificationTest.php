@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\ContactMessageBurstSummary;
+use App\Mail\ContactMessageReceived;
 use App\Mail\NewContactMessage;
 use App\Models\BannedIpAddress;
 use App\Models\ContactMessage;
@@ -93,13 +94,14 @@ it('does not email the admin about messages from a banned ip address', function 
     Mail::assertNothingSent();
 });
 
-it('does not email anyone when no admin address is configured', function () {
+it('does not email the admin when no admin address is configured, but still thanks the sender', function () {
     $this->withoutDefer();
     config(['services.admin_notify.email' => null]);
 
     ContactMessage::factory()->create();
 
-    Mail::assertNothingSent();
+    Mail::assertNotSent(NewContactMessage::class);
+    Mail::assertSent(ContactMessageReceived::class, 1);
 });
 
 it('sends one summary instead of individual emails during a burst of messages', function () {
@@ -132,5 +134,5 @@ it('still saves the contact message when the email fails to send', function () {
         ->assertSessionHas('success', 'Message sent successfully!');
 
     expect(ContactMessage::query()->count())->toBe(1);
-    Log::shouldHaveReceived('error')->once();
+    Log::shouldHaveReceived('error')->twice();
 });

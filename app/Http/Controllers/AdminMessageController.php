@@ -64,7 +64,7 @@ class AdminMessageController extends Controller
 
         return response()->json(
             ContactMessage::query()
-                ->select(['id', 'name', 'email', 'message', 'status', 'created_at', 'updated_at'])
+                ->select(['id', 'name', 'email', 'message', 'project_type', 'budget', 'timeline', 'referral_source', 'status', 'created_at', 'updated_at'])
                 ->latest()
                 ->get()
         );

@@ -82,9 +82,26 @@ new class extends Component {
                             {{ $service->name }}
                         </h3>
 
-                        <p class="text-glacier-400 mb-6 leading-relaxed text-sm flex-1">
+                        <p class="text-glacier-400 mb-6 leading-relaxed text-sm">
                             {{ $service->description }}
                         </p>
+
+                        {{-- What's included --}}
+                        @if ($service->features !== [])
+                            <div class="mb-6 flex-1">
+                                <h4 class="text-xs font-semibold text-glacier-400 mb-3 uppercase tracking-widest font-sans">What's included</h4>
+                                <ul class="space-y-2">
+                                    @foreach ($service->features as $feature)
+                                        <li class="flex items-start text-sm text-glacier-300">
+                                            <i class="fa-solid fa-check text-primary-400 mr-2.5 mt-1 text-xs" aria-hidden="true"></i>
+                                            {{ $feature }}
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @else
+                            <div class="flex-1"></div>
+                        @endif
 
                         {{-- Pricing --}}
                         <div class="mb-6">
@@ -115,6 +132,7 @@ new class extends Component {
                         <a href="#contact" class="btn-primary w-full group mt-auto" data-track="cta" data-track-target="service-{{ \Illuminate\Support\Str::slug($service->name) }}">
                             <i class="fa-solid fa-arrow-right mr-2 group-hover:translate-x-1 transition-transform duration-200" aria-hidden="true"></i>
                             Get Started
+                            <span class="sr-only">with {{ $service->name }}</span>
                         </a>
                     </div>
                 </div>

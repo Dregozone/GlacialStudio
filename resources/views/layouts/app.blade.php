@@ -62,6 +62,9 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 
+    {{-- Anonymous event counting (CTA clicks, product click-outs, form starts), read by resources/js/tracking.js --}}
+    <meta name="gs-event-beacon" content="{{ route('visits.event', absolute: false) }}" data-token="{{ \App\Models\PageVisit::issueBeaconToken() }}">
+
     @livewireStyles
 </head>
 
@@ -126,6 +129,7 @@
                 navigator.sendBeacon(@js(route('visits.beacon', absolute: false)), new URLSearchParams({
                     token: @js(\App\Models\PageVisit::issueBeaconToken()),
                     path: window.location.pathname,
+                    referrer: document.referrer || '',
                 }));
             };
 

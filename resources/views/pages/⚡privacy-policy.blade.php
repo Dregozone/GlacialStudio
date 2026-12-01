@@ -87,8 +87,8 @@ new #[Layout('layouts::app', ['description' => 'How Glacial Studio collects, use
                                 (lawful basis: taking steps at your request before entering a contract, or legitimate
                                 interests in answering enquiries)</li>
                             <li>To protect the contact form from spam and abuse (lawful basis: legitimate interests)</li>
-                            <li>To understand, in aggregate, how many people visit the site (lawful basis: legitimate
-                                interests)</li>
+                            <li>To understand, in aggregate, how many people visit the site and which pages and buttons
+                                lead to enquiries (lawful basis: legitimate interests)</li>
                             <li>To comply with legal obligations</li>
                         </ul>
                         <p class="text-glacier-400 leading-relaxed">
@@ -121,7 +121,7 @@ new #[Layout('layouts::app', ['description' => 'How Glacial Studio collects, use
                                 {{ config('legal.contact_message_retention_months') }} months after they were last
                                 updated. If we go on to work together, project correspondence is kept for as long as
                                 needed for the project and any legal or accounting obligations.</li>
-                            <li><strong class="text-glacier-200">Individual visit records</strong> are deleted after
+                            <li><strong class="text-glacier-200">Individual visit and event records</strong> are deleted after
                                 {{ config('visits.retention_days') }} days; only anonymous daily totals are kept.</li>
                         </ul>
                     </section>
@@ -166,6 +166,27 @@ new #[Layout('layouts::app', ['description' => 'How Glacial Studio collects, use
                             a security (XSRF) cookie that protects forms from cross-site request forgery. They contain no
                             personal profile, are not used for tracking or analytics, and are not shared with anyone.
                             Because they are strictly necessary, they don't need your consent.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-display font-semibold text-white mb-4">Anonymous Visit Counting</h2>
+                        <p class="text-glacier-400 leading-relaxed mb-4">
+                            I count how many people visit this website each day, without cookies and without storing
+                            your IP address. When you view a page, your IP address and browser type are combined with a
+                            random value that changes every day and turned into a one-way code. Only that code, the page
+                            you viewed and the date are kept.
+                        </p>
+                        <p class="text-glacier-400 leading-relaxed mb-4">
+                            In the same anonymous way, I count which buttons are clicked (for example "Start Your Project"
+                            or a product's "Visit Site"), whether the contact form was started and sent, and the domain of
+                            the website that linked you here (such as google.com, never the full address).
+                        </p>
+                        <p class="text-glacier-400 leading-relaxed">
+                            The daily random value is thrown away at the end of each day, so the code can't be traced
+                            back to you or used to recognise you on another day. Nothing is stored in your browser.
+                            Individual visit and event records are deleted after {{ config('visits.retention_days') }}
+                            days; only the daily visit totals are kept.
                         </p>
                     </section>
 

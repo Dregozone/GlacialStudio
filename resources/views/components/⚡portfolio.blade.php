@@ -110,7 +110,7 @@ new class extends Component {
                 <p class="text-glacier-400 mb-6 leading-relaxed">
                     Let's talk about how I can bring your vision to life with a modern, practical development approach.
                 </p>
-                <a href="#contact" class="btn-primary group">
+                <a href="#contact" class="btn-primary group" data-track="cta" data-track-target="portfolio-start">
                     <i class="fa-solid fa-rocket mr-2 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
                     Get Started Today
                 </a>

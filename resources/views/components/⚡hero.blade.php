@@ -141,11 +141,11 @@ new class extends Component {};
                 :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
                 style="transition: all 0.7s ease; transition-delay: 550ms;"
             >
-                <a href="#services" class="btn-primary group">
+                <a href="#services" class="btn-primary group" data-track="cta" data-track-target="hero-start">
                     <i class="fa-solid fa-handshake mr-2.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
                     Start Your Project
                 </a>
-                <a href="#products" class="btn-secondary group">
+                <a href="#products" class="btn-secondary group" data-track="cta" data-track-target="hero-work">
                     <i class="fa-solid fa-eye mr-2.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true"></i>
                     See My Work
                 </a>

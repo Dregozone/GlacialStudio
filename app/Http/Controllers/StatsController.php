@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
 use App\Models\DailyVisitTotal;
+use App\Models\PageEvent;
 use App\Models\PageVisit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,60 @@ class StatsController extends Controller
                 ->where('created_at', '<', $startOfDay->copy()->addDay()->setTimezone(config('app.timezone')))
                 ->count(),
             'visits' => $this->visitCounts($date),
+            'events' => $this->eventCounts($date),
+            'referrers' => $this->topReferrers($date),
         ]);
+    }
+
+    /**
+     * Event counts for the day, per name and per name and target.
+     *
+     * @return array{totals: array<string, int>, targets: array<string, array<string, int>>}
+     */
+    private function eventCounts(string $date): array
+    {
+        $rows = PageEvent::query()
+            ->where('date', $date)
+            ->selectRaw('name, target, count(*) as total')
+            ->groupBy('name', 'target')
+            ->orderBy('name')
+            ->orderByDesc('total')
+            ->toBase()
+            ->get();
+
+        $totals = [];
+        $targets = [];
+
+        foreach ($rows as $row) {
+            $totals[$row->name] = ($totals[$row->name] ?? 0) + (int) $row->total;
+
+            if ($row->target !== null) {
+                $targets[$row->name][$row->target] = (int) $row->total;
+            }
+        }
+
+        return ['totals' => $totals, 'targets' => $targets];
+    }
+
+    /**
+     * The ten sites that sent the most visits that day.
+     *
+     * @return list<array{host: string, visits: int}>
+     */
+    private function topReferrers(string $date): array
+    {
+        return PageVisit::query()
+            ->where('date', $date)
+            ->whereNotNull('referrer_host')
+            ->selectRaw('referrer_host, count(*) as visits')
+            ->groupBy('referrer_host')
+            ->orderByDesc('visits')
+            ->orderBy('referrer_host')
+            ->limit(10)
+            ->toBase()
+            ->get()
+            ->map(fn (object $row): array => ['host' => $row->referrer_host, 'visits' => (int) $row->visits])
+            ->all();
     }
 
     /**

@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\PageEventName;
 use App\Models\ContactMessage;
+use App\Models\PageEvent;
 use App\Services\TurnstileVerifier;
 use App\Support\ContactInputSanitizer;
 use Livewire\Component;
@@ -77,6 +79,8 @@ new class extends Component {
             'email' => $validated['email'],
             'message' => $validated['message'],
         ]);
+
+        PageEvent::record(request(), PageEventName::FormSubmit, 'contact', '/');
 
         $this->reset(['name', 'email', 'message', 'cfTurnstileResponse']);
         $this->honeypotData = new HoneypotData();
@@ -224,7 +228,7 @@ new class extends Component {
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('contact.submit') }}" wire:submit="submit" class="space-y-4" novalidate>
+                <form method="POST" action="{{ route('contact.submit') }}" wire:submit="submit" class="space-y-4" novalidate data-track-form="contact">
                     @csrf
 
                     <div>
@@ -284,7 +288,7 @@ new class extends Component {
                         @enderror
                     </div>
                     <x-honeypot livewire-model="honeypotData" />
-                    <button type="submit" class="w-full btn-primary disabled:cursor-not-allowed disabled:opacity-70" wire:loading.attr="disabled" wire:target="submit">
+                    <button type="submit" data-track="cta" data-track-target="contact-send" class="w-full btn-primary disabled:cursor-not-allowed disabled:opacity-70" wire:loading.attr="disabled" wire:target="submit">
                         <span wire:loading.remove wire:target="submit">Send Message</span>
                         <span wire:loading wire:target="submit">Sending...</span>
                     </button>

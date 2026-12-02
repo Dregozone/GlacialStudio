@@ -13,7 +13,7 @@ new class extends Component {
     #[Computed]
     public function products(): Collection
     {
-        return Product::query()->active()->get();
+        return Product::query()->active()->ordered()->get();
     }
 
     /**

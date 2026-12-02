@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProductAudience;
+use App\Support\ResponsiveImage;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,6 +35,7 @@ class Product extends Model
         'yearly_price',
         'one_time_price',
         'active',
+        'order',
         'img',
         'link',
     ];
@@ -88,16 +90,32 @@ class Product extends Model
     }
 
     /**
-     * The pipe-delimited features column as a list, without empty entries.
+     * Sort by the display order column, then by id.
      *
-     * @return Attribute<list<string>, never>
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ordered(Builder $query): void
+    {
+        $query->orderBy('order')->orderBy('id');
+    }
+
+    /**
+     * The pipe-delimited features column as a list, without empty entries. Accepts a list or a pipe string when set.
+     *
+     * @return Attribute<list<string>, list<string>|string|null>
      */
     protected function features(): Attribute
     {
-        return Attribute::get(fn (?string $value): array => array_values(array_filter(
-            array_map(trim(...), explode('|', (string) $value)),
-            fn (string $feature): bool => $feature !== '',
-        )));
+        return Attribute::make(
+            get: fn (?string $value): array => array_values(array_filter(
+                array_map(trim(...), explode('|', (string) $value)),
+                fn (string $feature): bool => $feature !== '',
+            )),
+            set: fn (array|string|null $value): string => is_array($value)
+                ? implode('|', array_filter(array_map(trim(...), $value), fn (string $feature): bool => $feature !== ''))
+                : (string) $value,
+        );
     }
 
     /**
@@ -109,11 +127,11 @@ class Product extends Model
     }
 
     /**
-     * Whether the product's image file exists in public/img.
+     * Whether the product's image file exists, in public/img or in uploaded storage.
      */
     public function hasImage(): bool
     {
-        return filled($this->img) && is_file(public_path('img/'.$this->img));
+        return filled($this->img) && ResponsiveImage::exists($this->img);
     }
 
     /**

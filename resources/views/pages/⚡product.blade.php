@@ -2,6 +2,7 @@
 
 use App\Enums\ProductAudience;
 use App\Models\Product;
+use App\Support\ResponsiveImage;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -52,7 +53,7 @@ new #[Layout('layouts::app')] class extends Component
         }
 
         if ($this->product->hasImage()) {
-            $data['image'] = asset('img/'.$this->product->img);
+            $data['image'] = ResponsiveImage::for($this->product->img)['src'];
         }
 
         $price = match ($this->product->priceKind()) {
@@ -181,7 +182,7 @@ new #[Layout('layouts::app')] class extends Component
                         <h2 class="text-2xl font-display font-semibold text-white mb-6">Screenshots</h2>
                         <div class="grid sm:grid-cols-2 gap-6">
                             @foreach ($product->screenshots as $screenshot)
-                                <img src="{{ asset('img/'.($screenshot['img'] ?? '')) }}" alt="{{ $screenshot['alt'] ?? $product->name.' screenshot' }}"
+                                <img src="{{ \App\Support\ResponsiveImage::for($screenshot['img'] ?? '')['src'] }}" alt="{{ $screenshot['alt'] ?? $product->name.' screenshot' }}"
                                     loading="lazy" decoding="async" class="w-full rounded-xl border border-white/6" />
                             @endforeach
                         </div>

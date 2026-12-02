@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use Database\Factories\PastWorkFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PastWork extends Model
 {
+    /** @use HasFactory<PastWorkFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'name',
         'description',
@@ -16,6 +21,19 @@ class PastWork extends Model
         'active',
         'order',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'active' => 'boolean',
+            'order' => 'integer',
+        ];
+    }
 
     /**
      * Only rows marked as active.
@@ -36,6 +54,6 @@ class PastWork extends Model
     #[Scope]
     protected function ordered(Builder $query): void
     {
-        $query->orderBy('order');
+        $query->orderBy('order')->orderBy('id');
     }
 }

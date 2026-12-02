@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
             '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
             '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
         ]);
+
+        $middleware->alias([
+            'admin' => EnsureUserIsAdmin::class,
+        ]);
+
+        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        $middleware->redirectUsersTo(fn () => route('admin.products.index'));
 
         $middleware->web(append: [
             ThrottleRequests::class.':web-routes',

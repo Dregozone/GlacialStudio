@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminMessageController;
 use App\Http\Controllers\AdminSessionController;
+use App\Http\Controllers\ContentImageController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VisitBeaconController;
@@ -35,6 +36,16 @@ $cookielessBeacon = [PreventRequestForgery::class, StartSession::class, ShareErr
 Route::post('/v', [VisitBeaconController::class, 'store'])->name('visits.beacon')->withoutMiddleware($cookielessBeacon);
 Route::post('/e', [VisitBeaconController::class, 'event'])->name('visits.event')->withoutMiddleware($cookielessBeacon)->middleware('throttle:60,1');
 Route::get('/archive', [VisitBeaconController::class, 'honeypot'])->name('visits.honeypot');
+
+/*
+ * Images uploaded in the admin are kept in the database (the server's disk is wiped on deploy).
+ * They are public and cached by browsers, so they skip the session and cookies too.
+ */
+Route::get('/content-images/{contentImage}/{format}', ContentImageController::class)
+    ->whereNumber('contentImage')
+    ->whereIn('format', ['original', 'webp'])
+    ->name('content-images.show')
+    ->withoutMiddleware($cookielessBeacon);
 
 Route::post('/contact', [FormController::class, 'submit'])->name('contact.submit')->middleware([ProtectAgainstSpam::class, 'throttle:10,1']);
 

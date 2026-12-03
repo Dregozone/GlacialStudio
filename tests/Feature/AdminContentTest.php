@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Models\ContentImage;
 use App\Models\PastWork;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -69,7 +69,6 @@ it('lists every product, shown or hidden, in display order', function () {
 });
 
 it('creates a product with repeatable features, highlights and an uploaded image', function () {
-    Storage::fake('public');
 
     Livewire::actingAs(contentAdmin())
         ->test('pages::admin.product-form')
@@ -96,18 +95,19 @@ it('creates a product with repeatable features, highlights and an uploaded image
         ->and($product->highlights)->toBe([['title' => 'Quick', 'description' => 'Set up in a minute.']])
         ->and($product->faq)->toBeNull()
         ->and((float) $product->monthly_price)->toBe(3.99)
-        ->and($product->img)->toStartWith('img/products/')
+        ->and(ContentImage::isReference($product->img))->toBeTrue()
         ->and($product->hasImage())->toBeTrue();
 
-    Storage::disk('public')->assertExists($product->img);
+    $image = ContentImage::query()->findOrFail(ContentImage::idFromReference($product->img));
 
-    $webpPath = preg_replace('/\.png$/', '.webp', $product->img);
-    Storage::disk('public')->assertExists($webpPath);
-    expect(getimagesize(Storage::disk('public')->path($webpPath))[0])->toBe(1600);
+    expect($image->mime_type)->toBe('image/png')
+        ->and($image->width)->toBe(2000)
+        ->and($image->webp_width)->toBe(1600)
+        ->and($image->webp_height)->toBe(800)
+        ->and(getimagesizefromstring(base64_decode($image->webp_data))[0])->toBe(1600);
 });
 
 it('edits a product and its screenshots', function () {
-    Storage::fake('public');
     $product = Product::factory()->withDetails()->create(['name' => 'Old Name']);
 
     Livewire::actingAs(contentAdmin())
@@ -129,11 +129,10 @@ it('edits a product and its screenshots', function () {
         ->and($product->screenshots)->toHaveCount(2)
         ->and($product->screenshots[0])->toBe(['img' => 'planner.png', 'alt' => 'Dashboard'])
         ->and($product->screenshots[1]['alt'])->toBe('Settings screen')
-        ->and($product->screenshots[1]['img'])->toStartWith('img/products/screenshots/');
+        ->and(ContentImage::isReference($product->screenshots[1]['img']))->toBeTrue();
 });
 
 it('validates the product form', function (array $input, string $errorKey) {
-    Storage::fake('public');
 
     Livewire::actingAs(contentAdmin())
         ->test('pages::admin.product-form')
@@ -170,7 +169,6 @@ it('refuses a slug another product already uses', function () {
 });
 
 it('creates a service, and requires its image', function () {
-    Storage::fake('public');
 
     $component = Livewire::actingAs(contentAdmin())
         ->test('pages::admin.service-form')
@@ -192,7 +190,7 @@ it('creates a service, and requires its image', function () {
 
     expect($service->features)->toBe(['Backups', 'Monitoring'])
         ->and((float) $service->one_time_price)->toBe(499.0)
-        ->and($service->img)->toStartWith('img/services/');
+        ->and(ContentImage::isReference($service->img))->toBeTrue();
 });
 
 it('validates the service form', function (array $input, string $errorKey) {
@@ -209,9 +207,8 @@ it('validates the service form', function (array $input, string $errorKey) {
 ]);
 
 it('edits past work and replaces its uploaded image', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('img/work/old.jpg', 'old');
-    $pastWork = PastWork::factory()->create(['img' => 'img/work/old.jpg']);
+    $oldImage = ContentImage::factory()->create();
+    $pastWork = PastWork::factory()->create(['img' => $oldImage->reference()]);
 
     Livewire::actingAs(contentAdmin())
         ->test('pages::admin.work-form', ['pastWork' => $pastWork])
@@ -224,10 +221,11 @@ it('edits past work and replaces its uploaded image', function () {
     $pastWork->refresh();
 
     expect($pastWork->description)->toBe('A new description.')
-        ->and($pastWork->img)->not->toBe('img/work/old.jpg');
+        ->and($pastWork->img)->not->toBe($oldImage->reference())
+        ->and(ContentImage::isReference($pastWork->img))->toBeTrue();
 
-    Storage::disk('public')->assertMissing('img/work/old.jpg');
-    Storage::disk('public')->assertExists($pastWork->img);
+    expect(ContentImage::query()->whereKey($oldImage->id)->exists())->toBeFalse()
+        ->and(ContentImage::query()->count())->toBe(1);
 });
 
 it('validates the past work form', function (array $input, string $errorKey) {
@@ -244,7 +242,6 @@ it('validates the past work form', function (array $input, string $errorKey) {
 
 it('adds new rows to the end of the order', function () {
     PastWork::factory()->create(['order' => 7]);
-    Storage::fake('public');
 
     Livewire::actingAs(contentAdmin())
         ->test('pages::admin.work-form')
@@ -290,14 +287,13 @@ it('reorders rows by dragging and with the arrow buttons', function () {
 });
 
 it('deletes a row and its uploaded images, but never shipped images', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('img/products/main.jpg', 'main');
-    Storage::disk('public')->put('img/products/main.webp', 'main');
-    Storage::disk('public')->put('img/products/screenshots/shot.jpg', 'shot');
+    $mainImage = ContentImage::factory()->create();
+    $screenshot = ContentImage::factory()->create();
+    $unrelatedImage = ContentImage::factory()->create();
 
     $product = Product::factory()->create([
-        'img' => 'img/products/main.jpg',
-        'screenshots' => [['img' => 'img/products/screenshots/shot.jpg', 'alt' => ''], ['img' => 'planner.png', 'alt' => '']],
+        'img' => $mainImage->reference(),
+        'screenshots' => [['img' => $screenshot->reference(), 'alt' => ''], ['img' => 'planner.png', 'alt' => '']],
     ]);
 
     Livewire::actingAs(contentAdmin())
@@ -305,16 +301,15 @@ it('deletes a row and its uploaded images, but never shipped images', function (
         ->call('delete', $product->id);
 
     expect(Product::query()->count())->toBe(0);
-    Storage::disk('public')->assertMissing(['img/products/main.jpg', 'img/products/main.webp', 'img/products/screenshots/shot.jpg']);
-    expect(is_file(public_path('img/planner.png')))->toBeTrue();
+    expect(ContentImage::query()->pluck('id')->all())->toBe([$unrelatedImage->id])
+        ->and(is_file(public_path('img/planner.png')))->toBeTrue();
 });
 
 it('shows changes on the homepage straight away, in the chosen order', function () {
-    Storage::fake('public');
-    Storage::disk('public')->put('img/work/uploaded.jpg', 'image');
+    $uploaded = ContentImage::factory()->create();
 
     PastWork::factory()->create(['name' => 'Later Work', 'order' => 2]);
-    $work = PastWork::factory()->create(['name' => 'Earlier Work', 'order' => 1, 'img' => 'img/work/uploaded.jpg']);
+    $work = PastWork::factory()->create(['name' => 'Earlier Work', 'order' => 1, 'img' => $uploaded->reference()]);
     Product::factory()->create(['name' => 'Zebra App', 'order' => 1]);
     Product::factory()->create(['name' => 'Alpha App', 'order' => 2]);
     $hidden = Service::factory()->create(['name' => 'Soon Hidden Service']);
@@ -325,6 +320,6 @@ it('shows changes on the homepage straight away, in the chosen order', function 
         ->assertSuccessful()
         ->assertSeeInOrder(['Zebra App', 'Alpha App'])
         ->assertSeeInOrder(['Earlier Work', 'Later Work'])
-        ->assertSee(asset('storage/img/work/uploaded.jpg'))
+        ->assertSee(route('content-images.show', [$uploaded, 'original']))
         ->assertDontSee('Soon Hidden Service');
 });

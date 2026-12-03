@@ -18,7 +18,7 @@ abstract class ContentForm extends Form
     public const MAX_IMAGE_KILOBYTES = 2048;
 
     /**
-     * The stored image path: a file in public/img or an upload on the public disk.
+     * The stored image: a file in public/img, or a reference such as "db:12" to an upload kept in the database.
      */
     public ?string $img = null;
 
@@ -31,11 +31,6 @@ abstract class ContentForm extends Form
      * Whether a row must have an image.
      */
     protected bool $imageRequired = false;
-
-    /**
-     * The folder under img/ uploads are stored in.
-     */
-    abstract protected function imageFolder(): string;
 
     /**
      * The blank row each repeatable field starts a new entry with.
@@ -94,7 +89,7 @@ abstract class ContentForm extends Form
         }
 
         $previousImage = $this->img;
-        $this->img = ContentImageStore::store($this->image, $this->imageFolder());
+        $this->img = ContentImageStore::store($this->image);
         $this->image = null;
 
         if ($previousImage !== $this->img) {

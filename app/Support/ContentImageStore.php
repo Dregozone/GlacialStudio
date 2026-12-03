@@ -2,11 +2,15 @@
 
 namespace App\Support;
 
+use App\Models\ContentImage;
 use GdImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
+/**
+ * Keeps images uploaded in the admin in the database, base64-encoded, so they survive redeploys
+ * to servers whose disk is wiped.
+ */
 class ContentImageStore
 {
     /**
@@ -15,47 +19,57 @@ class ContentImageStore
     public const MAX_WIDTH = 1600;
 
     /**
-     * Store an image uploaded in the admin on the public disk under img/{folder}, plus a smaller WebP copy beside it.
+     * Store an uploaded image, plus a smaller WebP copy when GD can make one.
      *
-     * Returns the stored path, such as "img/products/abc.jpg", which ResponsiveImage resolves to a URL.
+     * Returns the reference to save in the image column, such as "db:12", which ResponsiveImage resolves to a URL.
      */
-    public static function store(UploadedFile $image, string $folder): string
+    public static function store(UploadedFile $image): string
     {
-        $path = $image->store("img/{$folder}", 'public');
+        $contents = (string) file_get_contents($image->getRealPath());
+        $size = @getimagesizefromstring($contents);
+        $webp = self::makeWebpCopy($contents);
 
-        self::makeWebpCopy(Storage::disk('public')->path($path));
+        $contentImage = ContentImage::query()->create([
+            'mime_type' => $size['mime'] ?? ($image->getMimeType() ?: 'application/octet-stream'),
+            'width' => $size ? $size[0] : null,
+            'height' => $size ? $size[1] : null,
+            'data' => base64_encode($contents),
+            'webp_width' => $webp['width'] ?? null,
+            'webp_height' => $webp['height'] ?? null,
+            'webp_data' => isset($webp) ? base64_encode($webp['contents']) : null,
+        ]);
 
-        return $path;
+        return $contentImage->reference();
     }
 
     /**
-     * Delete an uploaded image and its WebP copy. Images shipped in public/img are never touched.
+     * Delete a stored image. Images shipped in public/img are never touched.
      */
-    public static function delete(?string $path): void
+    public static function delete(?string $reference): void
     {
-        if (blank($path) || ! str_starts_with($path, 'img/') || ! ResponsiveImage::isUploaded($path)) {
-            return;
+        $id = ContentImage::idFromReference($reference);
+
+        if ($id !== null) {
+            ContentImage::query()->whereKey($id)->delete();
         }
-
-        $webpPath = preg_replace('/\.[^.\/]+$/', '.webp', $path);
-
-        Storage::disk('public')->delete(array_unique([$path, $webpPath]));
     }
 
     /**
-     * Write a WebP copy, scaled down to MAX_WIDTH, beside the image, using GD when it is available.
+     * A WebP copy of the image, scaled down to MAX_WIDTH, or null when GD isn't available or can't read it.
+     *
+     * @return array{contents: string, width: int, height: int}|null
      */
-    private static function makeWebpCopy(string $absolutePath): void
+    private static function makeWebpCopy(string $contents): ?array
     {
         if (! function_exists('imagewebp') || ! function_exists('imagecreatefromstring')) {
-            return;
+            return null;
         }
 
         try {
-            $source = @imagecreatefromstring((string) file_get_contents($absolutePath));
+            $source = @imagecreatefromstring($contents);
 
             if (! $source instanceof GdImage) {
-                return;
+                return null;
             }
 
             if (imagesx($source) > self::MAX_WIDTH) {
@@ -67,9 +81,18 @@ class ContentImageStore
             imagealphablending($source, true);
             imagesavealpha($source, true);
 
-            imagewebp($source, preg_replace('/\.[^.\/]+$/', '.webp', $absolutePath), 80);
+            ob_start();
+            $written = imagewebp($source, null, 80);
+            $webp = (string) ob_get_clean();
+
+            if (! $written || $webp === '') {
+                return null;
+            }
+
+            return ['contents' => $webp, 'width' => imagesx($source), 'height' => imagesy($source)];
         } catch (Throwable) {
             // The original upload is still served when no WebP copy can be made.
+            return null;
         }
     }
 }

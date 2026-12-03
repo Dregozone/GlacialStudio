@@ -2,66 +2,81 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
+use App\Models\ContentImage;
 use Illuminate\Support\Str;
 
 class ResponsiveImage
 {
     /**
-     * Describe an image: its URL, a smaller WebP copy's URL when one sits beside it, and its size.
+     * Describe an image: its URL, a smaller WebP copy's URL when there is one, and its size.
      *
-     * Images are looked up in public/img first (the files shipped with the site), then on the public
-     * storage disk (images uploaded in the admin, stored as paths such as "img/products/abc.jpg").
+     * An image is either a file shipped in public/img (such as "founder.png") or an image uploaded
+     * in the admin and kept in the database (a reference such as "db:12").
      *
      * @return array{src: string, webp: ?string, width: ?int, height: ?int}
      */
     public static function for(string $fileName): array
     {
-        $webpFileName = Str::beforeLast($fileName, '.').'.webp';
-        $isUploaded = self::isUploaded($fileName);
+        if (ContentImage::isReference($fileName)) {
+            return self::forStoredImage($fileName);
+        }
 
-        $hasWebp = $webpFileName !== $fileName && is_file(self::localPath($webpFileName, $isUploaded));
-        $sizedFile = self::localPath($hasWebp ? $webpFileName : $fileName, $isUploaded);
+        $webpFileName = Str::beforeLast($fileName, '.').'.webp';
+
+        $hasWebp = $webpFileName !== $fileName && is_file(public_path('img/'.$webpFileName));
+        $sizedFile = public_path('img/'.($hasWebp ? $webpFileName : $fileName));
         $size = is_file($sizedFile) ? @getimagesize($sizedFile) : false;
 
         return [
-            'src' => self::url($fileName, $isUploaded),
-            'webp' => $hasWebp ? self::url($webpFileName, $isUploaded) : null,
+            'src' => asset('img/'.$fileName),
+            'webp' => $hasWebp ? asset('img/'.$webpFileName) : null,
             'width' => $size ? $size[0] : null,
             'height' => $size ? $size[1] : null,
         ];
     }
 
     /**
-     * Whether the image exists in public/img or on the public storage disk.
+     * Whether the image exists in public/img or in the database.
      */
     public static function exists(string $fileName): bool
     {
-        return is_file(public_path('img/'.$fileName)) || self::isUploaded($fileName);
+        if (ContentImage::isReference($fileName)) {
+            return self::storedImage($fileName) !== null;
+        }
+
+        return is_file(public_path('img/'.$fileName));
     }
 
     /**
-     * Whether the image was uploaded in the admin rather than shipped in public/img.
+     * Describe an image kept in the database.
+     *
+     * @return array{src: string, webp: ?string, width: ?int, height: ?int}
      */
-    public static function isUploaded(string $fileName): bool
+    private static function forStoredImage(string $reference): array
     {
-        return ! is_file(public_path('img/'.$fileName))
-            && Storage::disk('public')->exists($fileName);
+        $image = self::storedImage($reference);
+
+        if ($image === null) {
+            return ['src' => '', 'webp' => null, 'width' => null, 'height' => null];
+        }
+
+        $hasWebp = $image->hasWebp();
+
+        return [
+            'src' => route('content-images.show', [$image, 'original']),
+            'webp' => $hasWebp ? route('content-images.show', [$image, 'webp']) : null,
+            'width' => $hasWebp ? $image->webp_width : $image->width,
+            'height' => $hasWebp ? $image->webp_height : $image->height,
+        ];
     }
 
     /**
-     * The image's path on disk.
+     * The stored image a reference points at, without its encoded data, looked up once per request.
      */
-    private static function localPath(string $fileName, bool $isUploaded): string
+    private static function storedImage(string $reference): ?ContentImage
     {
-        return $isUploaded ? Storage::disk('public')->path($fileName) : public_path('img/'.$fileName);
-    }
+        $id = ContentImage::idFromReference($reference);
 
-    /**
-     * The image's public URL.
-     */
-    private static function url(string $fileName, bool $isUploaded): string
-    {
-        return asset(($isUploaded ? 'storage/' : 'img/').$fileName);
+        return once(fn (): ?ContentImage => ContentImage::query()->withoutData()->find($id));
     }
 }

@@ -58,11 +58,6 @@ class PastWorkForm extends ContentForm
         return [];
     }
 
-    protected function imageFolder(): string
-    {
-        return 'work';
-    }
-
     /**
      * Validate and save the past work, creating it when new.
      */

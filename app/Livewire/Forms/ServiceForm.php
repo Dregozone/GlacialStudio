@@ -83,11 +83,6 @@ class ServiceForm extends ContentForm
         return ['features' => ''];
     }
 
-    protected function imageFolder(): string
-    {
-        return 'services';
-    }
-
     /**
      * Validate and save the service, creating it when new.
      */

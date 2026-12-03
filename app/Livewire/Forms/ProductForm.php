@@ -159,11 +159,6 @@ class ProductForm extends ContentForm
         }
     }
 
-    protected function imageFolder(): string
-    {
-        return 'products';
-    }
-
     /**
      * Validate and save the product, creating it when new.
      */
@@ -229,7 +224,7 @@ class ProductForm extends ContentForm
             $imagePath = trim((string) ($screenshot['img'] ?? ''));
 
             if ($upload instanceof TemporaryUploadedFile) {
-                $imagePath = ContentImageStore::store($upload, 'products/screenshots');
+                $imagePath = ContentImageStore::store($upload);
             }
 
             if ($imagePath !== '') {

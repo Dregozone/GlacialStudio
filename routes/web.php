@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminMessageController;
+use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VisitBeaconController;
@@ -40,3 +41,21 @@ Route::post('/contact', [FormController::class, 'submit'])->name('contact.submit
 Route::get('/admin/messages/{identifier}/{token}', [AdminMessageController::class, 'index'])->name('admin.messages.index');
 Route::patch('/admin/messages/{identifier}/{token}/{contactMessage}', [AdminMessageController::class, 'update'])->name('admin.messages.update');
 Route::delete('/admin/messages/{identifier}/{token}/{contactMessage}', [AdminMessageController::class, 'destroy'])->name('admin.messages.destroy');
+
+Route::livewire('/admin/login', 'pages::admin.login')->name('admin.login')->middleware('guest');
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
+
+    Route::livewire('/products', 'pages::admin.products')->name('products.index');
+    Route::livewire('/products/create', 'pages::admin.product-form')->name('products.create');
+    Route::livewire('/products/{product}/edit', 'pages::admin.product-form')->name('products.edit');
+
+    Route::livewire('/services', 'pages::admin.services')->name('services.index');
+    Route::livewire('/services/create', 'pages::admin.service-form')->name('services.create');
+    Route::livewire('/services/{service}/edit', 'pages::admin.service-form')->name('services.edit');
+
+    Route::livewire('/work', 'pages::admin.work')->name('work.index');
+    Route::livewire('/work/create', 'pages::admin.work-form')->name('work.create');
+    Route::livewire('/work/{pastWork}/edit', 'pages::admin.work-form')->name('work.edit');
+});

@@ -12,7 +12,7 @@ new class extends Component {
     #[Computed]
     public function services(): Collection
     {
-        return Service::query()->active()->get();
+        return Service::query()->active()->ordered()->get();
     }
 };
 

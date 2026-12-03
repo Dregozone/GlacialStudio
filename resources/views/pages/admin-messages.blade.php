@@ -3,11 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
     <title>Admin Contact Messages</title>
     @vite(['resources/css/app.css'])
 </head>
 <body class="bg-glacier-950 text-glacier-100 min-h-screen py-8">
 <div class="container-custom">
+    <x-admin.nav :messages-url="route('admin.messages.index', [$identifier, $token])" />
+
     <h1 class="text-2xl font-display font-bold text-white mb-6">Contact Messages</h1>
 
     @if (session('success'))

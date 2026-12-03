@@ -32,6 +32,7 @@ class ProductFactory extends Factory
             'yearly_price' => 49.99,
             'one_time_price' => null,
             'active' => true,
+            'order' => 0,
             'img' => null,
             'link' => fake()->url(),
             'demo_request' => false,

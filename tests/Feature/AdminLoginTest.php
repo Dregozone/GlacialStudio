@@ -1,12 +1,33 @@
 <?php
 
+use App\Mail\AdminLoginCode;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    Mail::fake();
+});
+
+/**
+ * Pass the password step and return the code that was emailed.
+ */
+function signInWithPassword(bool $remember = false): string
+{
+    Livewire::test('pages::admin.login')
+        ->set('email', 'owner@example.com')
+        ->set('password', 'correct horse battery')
+        ->set('remember', $remember)
+        ->call('login')
+        ->assertHasNoErrors();
+
+    return Mail::sent(AdminLoginCode::class)->last()->code;
+}
 
 function adminWithPassword(string $password = 'correct horse battery'): User
 {
@@ -25,7 +46,7 @@ it('shows the sign in page to guests, without letting search engines or referrer
         ->assertSee('<meta name="referrer" content="no-referrer">', false);
 });
 
-it('signs an admin in and sends them to the content pages', function () {
+it('emails a one-time code after the right password, without signing in yet', function () {
     $admin = adminWithPassword();
 
     Livewire::test('pages::admin.login')
@@ -33,9 +54,120 @@ it('signs an admin in and sends them to the content pages', function () {
         ->set('password', 'correct horse battery')
         ->call('login')
         ->assertHasNoErrors()
-        ->assertRedirect(route('admin.products.index'));
+        ->assertRedirect(route('admin.login.verify'));
+
+    $this->assertGuest();
+
+    $admin->refresh();
+
+    expect($admin->login_code)->not->toBeNull()
+        ->and($admin->login_code_expires_at->between(now()->addMinutes(9), now()->addMinutes(10)))->toBeTrue();
+
+    Mail::assertSent(AdminLoginCode::class, function (AdminLoginCode $mail) use ($admin): bool {
+        expect($mail->code)->toMatch('/^\d{6}$/')
+            ->and($admin->login_code)->not->toBe($mail->code)
+            ->and(Hash::check($mail->code, $admin->login_code))->toBeTrue()
+            ->and($mail->render())->toContain($mail->code);
+
+        return $mail->hasTo('owner@example.com');
+    });
+});
+
+it('signs the admin in with the emailed code and sends them to the inbox', function () {
+    $admin = adminWithPassword();
+    $code = signInWithPassword();
+
+    Livewire::test('pages::admin.verify-login')
+        ->set('code', $code)
+        ->call('verify')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('admin.messages.index'));
 
     $this->assertAuthenticatedAs($admin);
+
+    expect($admin->fresh()->login_code)->toBeNull();
+});
+
+it('rejects a wrong code', function () {
+    adminWithPassword();
+    $code = signInWithPassword();
+
+    Livewire::test('pages::admin.verify-login')
+        ->set('code', $code === '000000' ? '111111' : '000000')
+        ->call('verify')
+        ->assertHasErrors('code');
+
+    $this->assertGuest();
+});
+
+it('rejects an expired code', function () {
+    adminWithPassword();
+    $code = signInWithPassword();
+
+    $this->travel(11)->minutes();
+
+    Livewire::test('pages::admin.verify-login')
+        ->set('code', $code)
+        ->call('verify')
+        ->assertHasErrors('code')
+        ->assertSee('wrong or has expired');
+
+    $this->assertGuest();
+});
+
+it('only lets a code be used once', function () {
+    $admin = adminWithPassword();
+    $code = signInWithPassword();
+
+    expect($admin->fresh()->consumeLoginCode($code))->toBeTrue()
+        ->and($admin->fresh()->consumeLoginCode($code))->toBeFalse();
+});
+
+it('makes the admin start again after five wrong codes', function () {
+    $admin = adminWithPassword();
+    $code = signInWithPassword();
+    $wrongCode = $code === '123456' ? '654321' : '123456';
+
+    $component = Livewire::test('pages::admin.verify-login');
+
+    foreach (range(1, 4) as $attempt) {
+        $component->set('code', $wrongCode)->call('verify')->assertHasErrors('code');
+    }
+
+    $component->set('code', $wrongCode)->call('verify')->assertRedirect(route('admin.login'));
+
+    expect($admin->fresh()->login_code)->toBeNull()
+        ->and(session()->has('admin_login_pending'))->toBeFalse();
+
+    $this->assertGuest();
+});
+
+it('sends people who have not entered a password back to sign in', function () {
+    $this->get(route('admin.login.verify'))->assertRedirect(route('admin.login'));
+});
+
+it('emails a new code at most once a minute', function () {
+    adminWithPassword();
+    signInWithPassword();
+
+    Livewire::test('pages::admin.verify-login')
+        ->call('resend')
+        ->assertSee('A new code is on its way')
+        ->call('resend')
+        ->assertSee('A code was sent recently');
+
+    Mail::assertSent(AdminLoginCode::class, 2);
+});
+
+it('keeps the admin signed in when they ask to be remembered', function () {
+    $admin = adminWithPassword();
+    $code = signInWithPassword(remember: true);
+
+    Livewire::test('pages::admin.verify-login')->set('code', $code)->call('verify');
+
+    $this->assertAuthenticatedAs($admin);
+
+    expect($admin->fresh()->remember_token)->not->toBeNull();
 });
 
 it('rejects a wrong password', function () {

@@ -32,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.products.index'));
+        $middleware->redirectUsersTo(fn () => route('admin.messages.index'));
 
         $middleware->web(append: [
             ThrottleRequests::class.':web-routes',

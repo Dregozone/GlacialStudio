@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 class StatsController extends Controller
 {
     /**
-     * Daily counts for the heartbeat, for the given date or yesterday by default.
+     * Daily counts for the heartbeat, for the given date or yesterday by default. follow_ups_due is always as of today.
      */
     public function daily(Request $request): JsonResponse
     {
@@ -43,6 +43,7 @@ class StatsController extends Controller
             'visits' => $this->visitCounts($date),
             'events' => $this->eventCounts($date),
             'referrers' => $this->topReferrers($date),
+            'follow_ups_due' => ContactMessage::query()->followUpDue()->count(),
         ]);
     }
 

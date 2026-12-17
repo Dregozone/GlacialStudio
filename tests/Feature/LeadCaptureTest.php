@@ -149,7 +149,7 @@ it('pre-selects the Scribe MES demo from the URL', function () {
 });
 
 it('shows the qualifying answers in the admin page, API and email', function () {
-    User::factory()->adminAccess('admin-id', 'admin-token')->create();
+    $admin = User::factory()->adminAccess('admin-id', 'admin-token')->create();
     $message = ContactMessage::factory()->create([
         'project_type' => ProjectType::ScribeMesDemo,
         'budget' => BudgetBand::OverTenThousand,
@@ -157,13 +157,13 @@ it('shows the qualifying answers in the admin page, API and email', function () 
         'referral_source' => 'LinkedIn',
     ]);
 
-    $this->get('/admin/messages/admin-id/admin-token')
+    $this->actingAs($admin)->get(route('admin.messages.show', $message))
         ->assertSee('Scribe MES demo')
         ->assertSee('£10k+')
         ->assertSee('1–3 months')
         ->assertSee('LinkedIn');
 
-    $this->getJson('/api/messages/admin-id/admin-token')
+    $this->withToken('admin-token')->getJson('/api/messages')
         ->assertJsonPath('0.project_type', 'scribe-demo')
         ->assertJsonPath('0.budget', '10k-plus')
         ->assertJsonPath('0.timeline', '1-3-months')

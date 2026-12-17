@@ -8,13 +8,14 @@
         $pageTitle = $title ?? 'Glacial Studio - Modern Web Development & Digital Solutions';
         $pageDescription = $description ?? 'Glacial Studio - Professional web development and digital solutions. Creating modern, effective web applications and digital experiences.';
         $canonicalUrl = url()->current();
-        $socialImageUrl = asset('img/og-image.jpg');
+        $socialImageUrl = $ogImage ?? asset('img/og-image.jpg');
     @endphp
 
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDescription }}">
     <meta name="author" content="Glacial Studio">
     <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" type="application/rss+xml" title="Glacial Studio Insights" href="{{ route('insights.feed') }}">
 
     {{-- Open Graph / social sharing --}}
     <meta property="og:site_name" content="Glacial Studio">
@@ -24,9 +25,11 @@
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:image" content="{{ $socialImageUrl }}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Glacial Studio - web development studio">
+    @if (empty($ogImage))
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Glacial Studio - web development studio">
+    @endif
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $pageTitle }}">
     <meta name="twitter:description" content="{{ $pageDescription }}">

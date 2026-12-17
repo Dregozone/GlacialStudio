@@ -1,8 +1,19 @@
 <?php
 
+use App\Models\Post;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
-new class extends Component {};
+new class extends Component {
+    /**
+     * Whether there are published insights to link to.
+     */
+    #[Computed]
+    public function hasInsights(): bool
+    {
+        return Post::query()->published()->exists();
+    }
+};
 
 ?>
 
@@ -61,6 +72,14 @@ new class extends Component {};
                             Meet the Owner
                         </a>
                     </li>
+                    @if ($this->hasInsights)
+                        <li>
+                            <a href="{{ route('insights.index') }}" class="text-glacier-400 hover:text-white transition-colors duration-200 text-sm inline-flex items-center gap-2 group">
+                                <span class="w-1 h-1 rounded-full bg-glacier-600 group-hover:bg-primary-400 transition-colors duration-200" aria-hidden="true"></span>
+                                Insights
+                            </a>
+                        </li>
+                    @endif
                 </ul>
             </nav>
 

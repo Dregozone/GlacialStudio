@@ -44,4 +44,17 @@ return [
     |
     */
     'booking_url' => env('STUDIO_BOOKING_URL'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Blog Feed URL
+    |--------------------------------------------------------------------------
+    |
+    | Optional RSS or Atom feed (e.g. dregozone.com's). When set, the latest
+    | three posts from it show in the homepage "Latest insights" strip,
+    | after any posts written here. Fetched at most every 6 hours; if the
+    | feed can't be read, it is left out without an error.
+    |
+    */
+    'blog_feed_url' => env('STUDIO_BLOG_FEED_URL'),
 ];

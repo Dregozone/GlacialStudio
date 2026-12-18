@@ -263,6 +263,59 @@
     }
 }
 
+/* Insight post bodies: Markdown rendered to HTML, styled without a typography plugin */
+.insight-body {
+    @apply text-glacier-300 leading-relaxed space-y-5;
+
+    & h2 {
+        @apply text-2xl text-white mt-10;
+    }
+
+    & h3 {
+        @apply text-xl text-white mt-8;
+    }
+
+    & a {
+        @apply text-primary-400 underline hover:text-white;
+    }
+
+    & strong {
+        @apply text-white;
+    }
+
+    & ul {
+        @apply list-disc pl-6 space-y-2;
+    }
+
+    & ol {
+        @apply list-decimal pl-6 space-y-2;
+    }
+
+    & blockquote {
+        @apply border-l-2 border-primary-500/50 pl-4 italic text-glacier-400;
+    }
+
+    & code {
+        @apply rounded bg-white/10 px-1.5 py-0.5 text-sm text-glacier-100;
+    }
+
+    & pre {
+        @apply overflow-x-auto rounded-xl bg-white/5 p-4;
+    }
+
+    & pre code {
+        @apply bg-transparent p-0;
+    }
+
+    & img {
+        @apply rounded-xl;
+    }
+
+    & hr {
+        @apply border-white/10;
+    }
+}
+
 /* Reduced motion: disable all animations and transitions */
 @media (prefers-reduced-motion: reduce) {
 

@@ -3,9 +3,11 @@
 use App\Models\BannedIpAddress;
 use App\Models\DailyVisitTotal;
 use App\Models\PageVisit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
@@ -219,4 +221,14 @@ it('schedules pruning daily', function () {
     $this->artisan('schedule:list')
         ->expectsOutputToContain('visits:prune')
         ->assertSuccessful();
+});
+
+it('runs both clean-ups at 03:00 and nothing more often', function () {
+    $expressions = collect(app(Schedule::class)->events())
+        ->mapWithKeys(fn ($event) => [trim(Str::after($event->command, 'artisan'), " '\"") => $event->expression]);
+
+    expect($expressions->all())->toBe([
+        'visits:prune' => '0 3 * * *',
+        'contact-messages:prune' => '0 3 * * *',
+    ]);
 });

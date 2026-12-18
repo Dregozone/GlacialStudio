@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\InsightFeedController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VisitBeaconController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -16,6 +17,10 @@ Route::livewire('/meet-the-owner', 'pages::meet-the-owner')->name('meet-the-owne
 Route::livewire('/privacy-policy', 'pages::privacy-policy')->name('privacy-policy');
 Route::livewire('/terms-of-service', 'pages::terms-of-service')->name('terms-of-service');
 Route::livewire('/products/{product:slug}', 'pages::product')->name('products.show');
+
+Route::livewire('/insights', 'pages::insights')->name('insights.index');
+Route::get('/insights/feed', InsightFeedController::class)->name('insights.feed');
+Route::livewire('/insights/{post:slug}', 'pages::insight')->name('insights.show');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

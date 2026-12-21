@@ -4,6 +4,7 @@ use App\Models\ContactMessage;
 use App\Models\User;
 use App\Services\TurnstileVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -102,6 +103,46 @@ it('returns messages json for admin credentials', function () {
         ->assertOk()
         ->assertJsonPath('0.name', 'API User')
         ->assertJsonPath('0.status', 'new');
+});
+
+it('returns messages json for a bearer token', function () {
+    User::factory()->adminAccess('admin-id', 'admin-token')->create();
+    ContactMessage::factory()->create(['name' => 'API User', 'notes' => 'Call back Friday', 'follow_up_on' => '2026-12-19']);
+
+    $this->withToken('admin-token')
+        ->getJson('/api/messages')
+        ->assertOk()
+        ->assertHeaderMissing('Deprecation')
+        ->assertJsonPath('0.name', 'API User')
+        ->assertJsonPath('0.notes', 'Call back Friday');
+});
+
+it('rejects the bearer API without a token, with a wrong one, or with a non-admin token', function (?string $token) {
+    User::factory()->adminAccess('admin-id', 'admin-token')->create();
+    User::factory()->create(['is_admin' => false, 'token' => Hash::make('user-token')]);
+
+    $request = $token === null ? $this : $this->withToken($token);
+
+    $request->getJson('/api/messages')->assertUnauthorized();
+})->with([
+    'missing' => [null],
+    'wrong' => ['wrong-token'],
+    'not an admin' => ['user-token'],
+]);
+
+it('marks the old token-in-the-URL API as deprecated', function () {
+    User::factory()->adminAccess('admin-id', 'admin-token')->create();
+
+    $this->getJson('/api/messages/admin-id/admin-token')
+        ->assertOk()
+        ->assertHeader('Deprecation', '@'.Carbon::parse('2026-12-17', 'UTC')->timestamp)
+        ->assertHeader('Link', '<'.url('/api/messages').'>; rel="successor-version"');
+});
+
+it('no longer serves the admin inbox at a URL with a secret in it', function () {
+    User::factory()->adminAccess('admin-id', 'admin-token')->create();
+
+    $this->get('/admin/messages/admin-id/admin-token')->assertNotFound();
 });
 
 it('validates required contact submission fields', function () {
@@ -246,34 +287,6 @@ it('submits through livewire without requiring a manual captcha answer', functio
         ->assertSet('successMessage', 'Message sent successfully!');
 
     expect(ContactMessage::query()->count())->toBe(1);
-});
-
-it('allows admin message status updates from admin viewer page', function () {
-    User::factory()->adminAccess('admin-id', 'admin-token')->create();
-    $contactMessage = ContactMessage::factory()->create(['status' => 'new']);
-
-    $response = $this->patch(route('admin.messages.update', ['admin-id', 'admin-token', $contactMessage]), [
-        'status' => 'actioned',
-    ]);
-
-    $response->assertRedirect(route('admin.messages.index', ['admin-id', 'admin-token']));
-
-    $this->assertDatabaseHas('contact_messages', [
-        'id' => $contactMessage->id,
-        'status' => 'actioned',
-    ]);
-});
-
-it('allows admin to hard-delete contact messages from admin viewer page', function () {
-    User::factory()->adminAccess('admin-id', 'admin-token')->create();
-    $contactMessage = ContactMessage::factory()->create();
-
-    $response = $this->delete(route('admin.messages.destroy', ['admin-id', 'admin-token', $contactMessage]));
-
-    $response->assertRedirect(route('admin.messages.index', ['admin-id', 'admin-token']));
-    $response->assertSessionHas('success', 'Message deleted.');
-
-    $this->assertModelMissing($contactMessage);
 });
 
 it('silently fakes success when spam is detected', function () {

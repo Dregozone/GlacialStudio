@@ -223,12 +223,13 @@ it('schedules pruning daily', function () {
         ->assertSuccessful();
 });
 
-it('runs both clean-ups at 03:00 and nothing more often', function () {
+it('runs both clean-ups at 03:00, the follow-up reminder at 08:00, and nothing more often', function () {
     $expressions = collect(app(Schedule::class)->events())
         ->mapWithKeys(fn ($event) => [trim(Str::after($event->command, 'artisan'), " '\"") => $event->expression]);
 
     expect($expressions->all())->toBe([
         'visits:prune' => '0 3 * * *',
         'contact-messages:prune' => '0 3 * * *',
+        'contact-messages:follow-ups' => '0 8 * * *',
     ]);
 });

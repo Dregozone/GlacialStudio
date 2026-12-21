@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AdminMessageController;
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\InsightFeedController;
@@ -43,14 +42,14 @@ Route::get('/archive', [VisitBeaconController::class, 'honeypot'])->name('visits
 
 Route::post('/contact', [FormController::class, 'submit'])->name('contact.submit')->middleware([ProtectAgainstSpam::class, 'throttle:10,1']);
 
-Route::get('/admin/messages/{identifier}/{token}', [AdminMessageController::class, 'index'])->name('admin.messages.index');
-Route::patch('/admin/messages/{identifier}/{token}/{contactMessage}', [AdminMessageController::class, 'update'])->name('admin.messages.update');
-Route::delete('/admin/messages/{identifier}/{token}/{contactMessage}', [AdminMessageController::class, 'destroy'])->name('admin.messages.destroy');
-
 Route::livewire('/admin/login', 'pages::admin.login')->name('admin.login')->middleware('guest');
+Route::livewire('/admin/login/verify', 'pages::admin.verify-login')->name('admin.login.verify')->middleware('guest');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
+
+    Route::livewire('/messages', 'pages::admin.messages')->name('messages.index');
+    Route::livewire('/messages/{contactMessage}', 'pages::admin.message')->name('messages.show');
 
     Route::livewire('/products', 'pages::admin.products')->name('products.index');
     Route::livewire('/products/create', 'pages::admin.product-form')->name('products.create');

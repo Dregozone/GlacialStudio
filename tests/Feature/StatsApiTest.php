@@ -35,6 +35,7 @@ it('returns the daily counts for a date', function () {
             'visits' => ['human' => 4, 'unique' => 2],
             'events' => ['totals' => [], 'targets' => []],
             'referrers' => [],
+            'follow_ups_due' => 0,
         ]);
 });
 
@@ -64,7 +65,22 @@ it('adds event counts and the top referrers without changing the other keys', fu
 
     expect($response->json('referrers.0'))->toBe(['host' => 'www.google.com', 'visits' => 3])
         ->and($response->json('referrers.1'))->toBe(['host' => 'duckduckgo.com', 'visits' => 1])
-        ->and(array_keys($response->json()))->toBe(['app', 'date', 'contact_messages', 'visits', 'events', 'referrers']);
+        ->and(array_keys($response->json()))->toBe(['app', 'date', 'contact_messages', 'visits', 'events', 'referrers', 'follow_ups_due']);
+});
+
+it('counts the follow-ups due today, whatever date is asked for', function () {
+    ContactMessage::factory()->create(['follow_up_on' => '2026-10-13']);
+    ContactMessage::factory()->create(['follow_up_on' => '2026-10-01']);
+    ContactMessage::factory()->create(['follow_up_on' => '2026-10-14']);
+    ContactMessage::factory()->create(['follow_up_on' => '2026-10-10', 'replied_at' => Carbon::parse('2026-10-11 10:00:00')]);
+    ContactMessage::factory()->create(['follow_up_on' => '2026-10-10', 'replied_at' => Carbon::parse('2026-10-09 10:00:00')]);
+    ContactMessage::factory()->create(['follow_up_on' => '2026-10-10', 'status' => ContactMessage::STATUS_IGNORED]);
+    ContactMessage::factory()->create();
+
+    $this->withToken('stats-secret')
+        ->getJson('/api/stats/daily?date=2026-10-01')
+        ->assertOk()
+        ->assertJsonPath('follow_ups_due', 3);
 });
 
 it('defaults to yesterday in Europe/London', function () {

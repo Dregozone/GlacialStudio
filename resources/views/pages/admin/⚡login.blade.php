@@ -15,7 +15,7 @@ use Livewire\Component;
 new #[Layout('layouts::admin')] #[Title('Sign in')] class extends Component
 {
     /**
-     * Failed sign-ins allowed per email and IP address each minute.
+     * Failed sign-ins allowed per account and IP address each minute.
      */
     public const MAX_ATTEMPTS = 5;
 
@@ -39,7 +39,10 @@ new #[Layout('layouts::admin')] #[Title('Sign in')] class extends Component
     {
         $this->validate();
 
-        $throttleKey = 'admin-login|'.Str::lower($this->email).'|'.request()->ip();
+        $admin = User::query()->where('email', $this->email)->where('is_admin', true)->first();
+
+        // Counted per account, because the database can match several spellings of an email to one admin
+        $throttleKey = 'admin-login|'.($admin->id ?? Str::lower($this->email)).'|'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
             throw ValidationException::withMessages([
@@ -47,7 +50,6 @@ new #[Layout('layouts::admin')] #[Title('Sign in')] class extends Component
             ]);
         }
 
-        $admin = User::query()->where('email', $this->email)->where('is_admin', true)->first();
         $passwordMatches = Hash::check($this->password, $admin->password ?? User::TIMING_FALLBACK_HASH);
 
         if ($admin === null || ! $passwordMatches) {

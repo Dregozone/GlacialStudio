@@ -195,8 +195,8 @@ it('does not sign in users who are not admins', function () {
 });
 
 it('locks out repeated failed sign-ins', function () {
-    adminWithPassword();
-    RateLimiter::clear('admin-login|owner@example.com|127.0.0.1');
+    $admin = adminWithPassword();
+    RateLimiter::clear("admin-login|{$admin->id}|127.0.0.1");
 
     $component = Livewire::test('pages::admin.login')->set('email', 'owner@example.com');
 
@@ -210,6 +210,29 @@ it('locks out repeated failed sign-ins', function () {
         ->assertSee('Too many sign-in attempts');
 
     $this->assertGuest();
+});
+
+it('counts failed sign-ins per account, not per spelling of the email', function () {
+    $admin = adminWithPassword();
+
+    foreach (range(1, 5) as $attempt) {
+        Livewire::test('pages::admin.login')
+            ->set('email', 'owner@example.com')
+            ->set('password', 'wrong password')
+            ->call('login');
+    }
+
+    // SQLite has no accent-insensitive collation, so a new address stands in for a second
+    // spelling that the production database would match to the same account.
+    $admin->update(['email' => 'second@example.com']);
+
+    Livewire::test('pages::admin.login')
+        ->set('email', 'second@example.com')
+        ->set('password', 'correct horse battery')
+        ->call('login')
+        ->assertSee('Too many sign-in attempts');
+
+    Mail::assertNothingSent();
 });
 
 it('signs the admin out', function () {
